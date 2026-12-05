@@ -1720,24 +1720,34 @@ function drawLatinSignatureStamp() {
   cCtx.font = 'italic bold 26px "Brush Script MT", "Segoe Script", "Lucida Handwriting", cursive';
   cCtx.textAlign = 'right';
   cCtx.textBaseline = 'bottom';
+  cCtx.lineJoin = 'round';
 
   const textWidth = cCtx.measureText(name).width;
 
-  // Kotak latar lembut di balik tanda tangan agar tetap kontras di atas warna merah/gelap
-  cCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-  cCtx.fillRect(-textWidth - 12, -30, textWidth + 18, 36);
+  // Outline putih tipis mengikuti lekuk huruf (tanpa kotak latar) agar tetap jelas di atas warna gelap
+  cCtx.strokeStyle = '#ffffff';
+  cCtx.lineWidth = 4;
+  cCtx.strokeText(name, 0, 0);
 
   // Teks coretan latin tanda tangan pelukis
   cCtx.fillStyle = '#1a237e';
   cCtx.fillText(name, 0, 0);
 
   // Tarikan garis melengkung artistik di bawah tanda tangan
+  cCtx.strokeStyle = '#ffffff';
+  cCtx.lineWidth = 4;
+  cCtx.beginPath();
+  cCtx.moveTo(-textWidth - 4, 2);
+  cCtx.quadraticCurveTo(-textWidth * 0.45, 8, 4, 1);
+  cCtx.stroke();
+
   cCtx.strokeStyle = '#1a237e';
   cCtx.lineWidth = 2;
   cCtx.beginPath();
   cCtx.moveTo(-textWidth - 4, 2);
   cCtx.quadraticCurveTo(-textWidth * 0.45, 8, 4, 1);
   cCtx.stroke();
+
   cCtx.restore();
 }
 
