@@ -580,6 +580,24 @@
     50% { transform: translateY(-2px); }
   }
 
+  /* Animasi Kertas Buku Menggulung saat berganti halaman */
+  #coloringCanvas {
+    transform-origin: left center;
+    transition: transform 0.36s cubic-bezier(0.45, 0.05, 0.55, 0.95), opacity 0.36s ease, filter 0.36s ease;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    border-radius: 8px;
+  }
+  #coloringCanvas.page-curl-next {
+    transform: perspective(1200px) rotateY(-58deg) skewY(4deg) scaleX(0.86);
+    opacity: 0.15;
+    filter: drop-shadow(18px 8px 14px rgba(0,0,0,0.35));
+  }
+  #coloringCanvas.page-curl-prev {
+    transform: perspective(1200px) rotateY(58deg) skewY(-4deg) scaleX(0.86);
+    opacity: 0.15;
+    filter: drop-shadow(-18px 8px 14px rgba(0,0,0,0.35));
+  }
+
   /* ================= BONUS MEWARNAI SCREEN ================= */
   #coloring-screen {
     display: none;
@@ -1876,21 +1894,67 @@ function closeColoringBonus() {
   document.getElementById('coloring-screen').style.display = 'none';
 }
 
+let isPageTurning = false;
+
+function playPaperFlipSound() {
+  try {
+    if (!soundEnabled) return;
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const bufferSize = ctx.sampleRate * 0.22;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(900, ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(2200, ctx.currentTime + 0.2);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.14, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.22);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start();
+  } catch (e) {}
+}
+
+function animatePageTurnAndLoad(newIdx, direction) {
+  if (isPageTurning || !curatedColoringList.length) return;
+  isPageTurning = true;
+  const c = document.getElementById('coloringCanvas');
+  const curlClass = direction === 'prev' ? 'page-curl-prev' : 'page-curl-next';
+
+  playPaperFlipSound();
+  if (c) c.classList.add(curlClass);
+
+  setTimeout(() => {
+    currentColoringIdx = (newIdx + curatedColoringList.length) % curatedColoringList.length;
+    loadColoringPage(currentColoringIdx, () => {
+      if (c) {
+        c.classList.remove('page-curl-next', 'page-curl-prev');
+      }
+      isPageTurning = false;
+    });
+  }, 300);
+}
+
 function prevColoringPage() {
-  if (curatedColoringList.length === 0) return;
-  coloringIndex = (coloringIndex - 1 + curatedColoringList.length) % curatedColoringList.length;
-  playTone(480, 'sine', 0.07);
-  loadColoringPage(coloringIndex);
+  animatePageTurnAndLoad(currentColoringIdx - 1, 'prev');
 }
 
 function nextColoringPage() {
-  if (curatedColoringList.length === 0) return;
-  coloringIndex = (coloringIndex + 1) % curatedColoringList.length;
-  playTone(560, 'sine', 0.07);
-  loadColoringPage(coloringIndex);
+  animatePageTurnAndLoad(currentColoringIdx + 1, 'next');
 }
 
-function loadColoringPage(idx) {
+function changeColoringPage(delta) {
+  animatePageTurnAndLoad(currentColoringIdx + delta, delta < 0 ? 'prev' : 'next');
+}
+
+function loadColoringPage(idx, onReadyCallback) {
   const item = curatedColoringList[idx];
   document.getElementById('coloringPageInfo').innerText =
     `🎨 ${item.label} (${idx + 1} / ${curatedColoringList.length})`;
@@ -1903,11 +1967,19 @@ function loadColoringPage(idx) {
     cCtx.fillStyle = '#ffffff';
     cCtx.fillRect(0, 0, w, h);
 
-    const scale = Math.min((w - 24) / srcImg.width, (h - 24) / srcImg.height);
+    // Ruang napas proporsional: atas bebas spiral jilid, bawah bebas label judul
+    const padTop = 36;
+    const padBottom = 56;
+    const padSide = 48;
+    const availW = w - padSide * 2;
+    const availH = h - padTop - padBottom;
+
+    const scale = Math.min(availW / srcImg.width, availH / srcImg.height);
     const dw = Math.floor(srcImg.width * scale);
     const dh = Math.floor(srcImg.height * scale);
     const dx = Math.floor((w - dw) / 2);
-    const dy = Math.floor((h - dh) / 2);
+    const dy = Math.floor(padTop + (availH - dh) / 2);
+    currentArtworkBounds = { dx, dy, dw, dh };
 
     cCtx.drawImage(srcImg, dx, dy, dw, dh);
 
@@ -1923,14 +1995,18 @@ function loadColoringPage(idx) {
     }
     cCtx.putImageData(imgData, 0, 0);
 
-    cCtx.strokeStyle = '#111111';
-    cCtx.lineWidth = 3;
-    cCtx.strokeRect(dx + 1, dy + 1, dw - 2, dh - 2);
+    // Bingkai kertas gambar tipis yang rapi di sekeliling ilustrasi
+    cCtx.strokeStyle = '#222222';
+    cCtx.lineWidth = 2.5;
+    cCtx.strokeRect(dx - 2, dy - 2, dw + 4, dh + 4);
 
-    currentArtworkBounds = { dx, dy, dw, dh };
     baseOutlineImageData = cCtx.getImageData(0, 0, w, h);
     captureSnapshotBeforeSignature();
     drawLatinSignatureStamp();
+    if (typeof onReadyCallback === 'function') onReadyCallback();
+  };
+  srcImg.onerror = () => {
+    if (typeof onReadyCallback === 'function') onReadyCallback();
   };
   srcImg.src = item.url;
 }
