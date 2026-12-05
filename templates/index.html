@@ -772,6 +772,18 @@
     object-fit: contain;
   }
 
+
+  /* Perbesar area #coloringCanvas agar mengisi hampir seluruh kertas gambar */
+  #coloringCanvas {
+    width: calc(100% - 96px) !important;
+    height: calc(100% - 76px) !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 26px auto 48px auto !important;
+    display: block !important;
+    object-fit: contain !important;
+  }
+
 </style>
 </head>
 <body>
@@ -1870,9 +1882,9 @@ function loadColoringPage(idx) {
     cCtx.fillRect(0, 0, w, h);
 
     // Ruang napas proporsional di tengah kertas buku gambar
-    const padTop = 6;
-    const padBottom = 34;
-    const padSide = 8;
+    const padTop = 4;
+    const padBottom = 4;
+    const padSide = 4;
     const availW = w - padSide * 2;
     const availH = h - padTop - padBottom;
 
