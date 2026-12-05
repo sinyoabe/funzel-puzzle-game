@@ -156,6 +156,7 @@ def delete_image():
 
 @app.route('/api/coloring-images')
 def get_coloring_images():
+    c_dir = os.path.join(UPLOAD_FOLDER, 'mewarnai')
     os.makedirs(c_dir, exist_ok=True)
     files = [f for f in sorted(os.listdir(c_dir)) if allowed_file(f)]
     return jsonify([f"/static/images/mewarnai/{f}" for f in files])
