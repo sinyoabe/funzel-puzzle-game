@@ -1640,7 +1640,7 @@ function prevColoringPage() {
   if (curatedColoringList.length === 0) return;
   coloringIndex = (coloringIndex - 1 + curatedColoringList.length) % curatedColoringList.length;
   playTone(480, 'sine', 0.07);
-  loadColoringPage(coloringIndex);
+  loadColoringPage(coloringIndex, -1);
 }
 
 function nextColoringPage() {
@@ -1650,8 +1650,8 @@ function nextColoringPage() {
   loadColoringPage(coloringIndex);
 }
 
-// Konversi otomatis gambar berwarna menjadi sketsa garis hitam putih tegas (Outline)
-function loadColoringPage(idx) {
+// Konversi otomatis gambar menjadi sketsa garis bersih ala buku mewarnai (Gaussian Blur + Sobel + Despeckle)
+function loadColoringPage(idx, stepDir = 1, attempts = 0) {
   const item = curatedColoringList[idx];
   document.getElementById('coloringPageInfo').innerText =
     `🎨 ${item.label} (${idx + 1} / ${curatedColoringList.length})`;
@@ -1664,8 +1664,7 @@ function loadColoringPage(idx) {
     cCtx.fillStyle = '#ffffff';
     cCtx.fillRect(0, 0, w, h);
 
-    // Hitung rasio gambar agar proporsional di tengah buku gambar
-    const scale = Math.min((w - 40) / srcImg.width, (h - 40) / srcImg.height);
+    const scale = Math.min((w - 30) / srcImg.width, (h - 30) / srcImg.height);
     const dw = Math.floor(srcImg.width * scale);
     const dh = Math.floor(srcImg.height * scale);
     const dx = Math.floor((w - dw) / 2);
@@ -1675,38 +1674,92 @@ function loadColoringPage(idx) {
     const imgData = cCtx.getImageData(0, 0, w, h);
     const d = imgData.data;
 
-    // Ubah ke Grayscale
-    const gray = new Uint8ClampedArray(w * h);
+    // 1. Grayscale
+    const gray = new Float32Array(w * h);
     for (let i = 0; i < w * h; i++) {
       const p = i * 4;
       gray[i] = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
     }
 
-    // Deteksi tepi (Sobel-like outline) untuk menghasilkan garis hitam tebal di atas kertas putih
+    // 2. Penghalusan 5x5 Gaussian Blur (2 pass) agar tekstur kecil & bayangan hilang
+    let blur = new Float32Array(gray);
+    const kernel = [1, 4, 6, 4, 1];
+    for (let pass = 0; pass < 2; pass++) {
+      const temp = new Float32Array(w * h);
+      for (let y = 0; y < h; y++) {
+        for (let x = 2; x < w - 2; x++) {
+          let sum = 0;
+          for (let k = -2; k <= 2; k++) sum += blur[y * w + (x + k)] * kernel[k + 2];
+          temp[y * w + x] = sum / 16;
+        }
+      }
+      for (let y = 2; y < h - 2; y++) {
+        for (let x = 0; x < w; x++) {
+          let sum = 0;
+          for (let k = -2; k <= 2; k++) sum += temp[(y + k) * w + x] * kernel[k + 2];
+          blur[y * w + x] = sum / 16;
+        }
+      }
+    }
+
+    // 3. Sobel Edge Detection dengan ambang bersih
+    const lineMask = new Uint8Array(w * h);
+    for (let y = dy + 2; y < dy + dh - 2; y++) {
+      for (let x = dx + 2; x < dx + dw - 2; x++) {
+        const i = y * w + x;
+        const gx =
+          -blur[i - w - 1] + blur[i - w + 1]
+          - 2 * blur[i - 1] + 2 * blur[i + 1]
+          - blur[i + w - 1] + blur[i + w + 1];
+        const gy =
+          -blur[i - w - 1] - 2 * blur[i - w] - blur[i - w + 1]
+          + blur[i + w - 1] + 2 * blur[i + w] + blur[i + w + 1];
+        const mag = Math.hypot(gx, gy);
+        if (mag > 95) lineMask[i] = 1;
+      }
+    }
+
+    // 4. Despeckle (hapus bintik hitam terisolasi) & hitung kepadatan garis
+    let blackPixels = 0;
+    const totalBoxPixels = dw * dh;
     const out = cCtx.createImageData(w, h);
     const od = out.data;
+
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const i = y * w + x;
         const p = i * 4;
-        if (x <= dx + 1 || x >= dx + dw - 2 || y <= dy + 1 || y >= dy + dh - 2) {
-          od[p] = 255; od[p + 1] = 255; od[p + 2] = 255; od[p + 3] = 255;
-          continue;
+        let isCleanLine = 0;
+
+        if (lineMask[i] === 1 && x > dx + 2 && x < dx + dw - 3 && y > dy + 2 && y < dy + dh - 3) {
+          const neighbors =
+            lineMask[i - 1] + lineMask[i + 1] +
+            lineMask[i - w] + lineMask[i + w] +
+            lineMask[i - w - 1] + lineMask[i - w + 1] +
+            lineMask[i + w - 1] + lineMask[i + w + 1];
+          if (neighbors >= 2) {
+            isCleanLine = 1;
+            blackPixels++;
+          }
         }
-        const gx = Math.abs(gray[i + 1] - gray[i - 1]);
-        const gy = Math.abs(gray[i + w] - gray[i - w]);
-        const edge = gx + gy;
-        const isLine = edge > 34 || gray[i] < 48;
-        const val = isLine ? 20 : 255;
+
+        const val = isCleanLine ? 25 : 255;
         od[p] = val;
         od[p + 1] = val;
         od[p + 2] = val;
         od[p + 3] = 255;
       }
     }
+
+    // Jika gambar terlalu padat/rumit (> 16% tinta hitam), otomatis lewati ke gambar berikutnya yang lebih bersih
+    if (blackPixels / totalBoxPixels > 0.16 && attempts < curatedColoringList.length) {
+      coloringIndex = (idx + stepDir + curatedColoringList.length) % curatedColoringList.length;
+      loadColoringPage(coloringIndex, stepDir, attempts + 1);
+      return;
+    }
+
     cCtx.putImageData(out, 0, 0);
-    // Bingkai tipis area gambar agar pinggirannya tertutup rapi saat diisi warna
-    cCtx.strokeStyle = '#141414';
+    cCtx.strokeStyle = '#191919';
     cCtx.lineWidth = 3;
     cCtx.strokeRect(dx + 2, dy + 2, dw - 4, dh - 4);
 
