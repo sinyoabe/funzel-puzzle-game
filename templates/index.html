@@ -1532,6 +1532,22 @@ const COLOR_PALETTE_28 = [
   '#ffffff', '#ced4da', '#868e96', '#1a1a1a'
 ];
 
+const GRADIENT_PALETTES_12 = [
+  { name: 'Merah 3D', start: '#ff8787', end: '#b00020' },
+  { name: 'Oranye Emas 3D', start: '#ffe066', end: '#e8590c' },
+  { name: 'Daun Segar 3D', start: '#b2f2bb', end: '#2b8a3e' },
+  { name: 'Langit Biru 3D', start: '#a5d8ff', end: '#1864ab' },
+  { name: 'Ungu Ajaib 3D', start: '#e5dbff', end: '#5f3dc4' },
+  { name: 'Merah Muda 3D', start: '#ffdeeb', end: '#c2255c' },
+  { name: 'Kayu Cokelat 3D', start: '#f3d9fa', end: '#6e3b1e' },
+  { name: 'Bulu Abu 3D', start: '#f1f3f5', end: '#495057' },
+  { name: 'Toska Laut 3D', start: '#96f2d7', end: '#087f5b' },
+  { name: 'Senja Hangat', start: '#ffd43b', end: '#d6336c' },
+  { name: 'Aurora Segar', start: '#63e6be', end: '#3b5bdb' },
+  { name: 'Pelangi Ceria', start: '#ff6b6b', end: '#4dabf7' }
+];
+let selectedGradient = null;
+
 let selectedColorHex = '#ff1e1e';
 let colorToolMode = 'fill';
 let curatedColoringList = [];
@@ -1567,6 +1583,8 @@ function updateBrushCursor(hexColor) {
 function initColorPaletteUI() {
   const grid = document.getElementById('coloringPaletteGrid');
   if (!grid || grid.children.length > 0) return;
+
+  // 28 Warna Solid
   COLOR_PALETTE_28.forEach((hex, idx) => {
     const btn = document.createElement('div');
     btn.className = 'color-swatch' + (idx === 0 ? ' selected' : '');
@@ -1575,8 +1593,32 @@ function initColorPaletteUI() {
       document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
       btn.classList.add('selected');
       selectedColorHex = hex;
+      selectedGradient = null;
       updateBrushCursor(hex);
       playTone(620, 'sine', 0.06);
+    };
+    grid.appendChild(btn);
+  });
+
+  // Label Pemisah Palet Gradasi 3D
+  const gradLabel = document.createElement('div');
+  gradLabel.style.cssText = 'grid-column: 1 / -1; text-align: center; font-size: 12.5px; font-weight: 800; color: #5c3a21; margin: 6px 0 2px; padding-top: 5px; border-top: 2px dashed rgba(92,58,33,0.25);';
+  gradLabel.innerText = '✨ Warna Gradasi 3D (12)';
+  grid.appendChild(gradLabel);
+
+  // 12 Warna Gradasi
+  GRADIENT_PALETTES_12.forEach((g) => {
+    const btn = document.createElement('div');
+    btn.className = 'color-swatch';
+    btn.title = g.name;
+    btn.style.background = `linear-gradient(180deg, ${g.start} 0%, ${g.end} 100%)`;
+    btn.onclick = () => {
+      document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedGradient = g;
+      selectedColorHex = g.start;
+      updateBrushCursor(g.start);
+      playTone(740, 'sine', 0.08);
     };
     grid.appendChild(btn);
   });
@@ -1785,7 +1827,10 @@ function floodFillCanvas(startX, startY, fillHex) {
   const h = cCanvas.height;
   const imgData = cCtx.getImageData(0, 0, w, h);
   const d = imgData.data;
-  const [fr, fg, fb] = hexToRgb(fillHex);
+
+  const isGrad = Boolean(selectedGradient);
+  const [r1, g1, b1] = hexToRgb(isGrad ? selectedGradient.start : fillHex);
+  const [r2, g2, b2] = hexToRgb(isGrad ? selectedGradient.end : fillHex);
 
   const sx = Math.floor(startX);
   const sy = Math.floor(startY);
@@ -1794,11 +1839,14 @@ function floodFillCanvas(startX, startY, fillHex) {
   const startIdx = (sy * w + sx) * 4;
   const sr = d[startIdx], sg = d[startIdx + 1], sb = d[startIdx + 2];
 
+  // Cegah mewarnai garis hitam sketsa
   if (sr < 60 && sg < 60 && sb < 60) return;
-  if (sr === fr && sg === fg && sb === fb) return;
+  if (!isGrad && sr === r1 && sg === g1 && sb === b1) return;
 
   const visited = new Uint8Array(w * h);
   const stack = [[sx, sy]];
+  const filledPixels = [];
+  let minY = sy, maxY = sy;
 
   while (stack.length > 0) {
     const [cx, cy] = stack.pop();
@@ -1810,16 +1858,32 @@ function floodFillCanvas(startX, startY, fillHex) {
     if (Math.abs(r - sr) > 45 || Math.abs(g - sg) > 45 || Math.abs(b - sb) > 45) continue;
 
     visited[pos] = 1;
-    d[p] = fr;
-    d[p + 1] = fg;
-    d[p + 2] = fb;
-    d[p + 3] = 255;
+    filledPixels.push([p, cy]);
+    if (cy < minY) minY = cy;
+    if (cy > maxY) maxY = cy;
 
     if (cx > 0) stack.push([cx - 1, cy]);
     if (cx < w - 1) stack.push([cx + 1, cy]);
     if (cy > 0) stack.push([cx, cy - 1]);
     if (cy < h - 1) stack.push([cx, cy + 1]);
   }
+
+  const spanY = Math.max(1, maxY - minY);
+  for (let i = 0; i < filledPixels.length; i++) {
+    const [p, py] = filledPixels[i];
+    if (isGrad) {
+      const t = (py - minY) / spanY;
+      d[p]     = Math.round(r1 + (r2 - r1) * t);
+      d[p + 1] = Math.round(g1 + (g2 - g1) * t);
+      d[p + 2] = Math.round(b1 + (b2 - b1) * t);
+    } else {
+      d[p] = r1;
+      d[p + 1] = g1;
+      d[p + 2] = b1;
+    }
+    d[p + 3] = 255;
+  }
+
   cCtx.putImageData(imgData, 0, 0);
   playSnapSound();
 }
@@ -1848,7 +1912,14 @@ cCanvas.addEventListener('mousemove', (e) => {
   const pos = getColorCanvasCoords(e.clientX, e.clientY);
   cCtx.lineCap = 'round';
   cCtx.lineJoin = 'round';
-  cCtx.strokeStyle = selectedColorHex;
+  if (selectedGradient) {
+    const gradStroke = cCtx.createLinearGradient(pos.x - 10, pos.y - 10, pos.x + 10, pos.y + 10);
+    gradStroke.addColorStop(0, selectedGradient.start);
+    gradStroke.addColorStop(1, selectedGradient.end);
+    cCtx.strokeStyle = gradStroke;
+  } else {
+    cCtx.strokeStyle = selectedColorHex;
+  }
   cCtx.lineWidth = 14;
   cCtx.lineTo(pos.x, pos.y);
   cCtx.stroke();
@@ -1876,7 +1947,14 @@ cCanvas.addEventListener('touchmove', (e) => {
   const pos = getColorCanvasCoords(e.touches[0].clientX, e.touches[0].clientY);
   cCtx.lineCap = 'round';
   cCtx.lineJoin = 'round';
-  cCtx.strokeStyle = selectedColorHex;
+  if (selectedGradient) {
+    const gradStroke = cCtx.createLinearGradient(pos.x - 10, pos.y - 10, pos.x + 10, pos.y + 10);
+    gradStroke.addColorStop(0, selectedGradient.start);
+    gradStroke.addColorStop(1, selectedGradient.end);
+    cCtx.strokeStyle = gradStroke;
+  } else {
+    cCtx.strokeStyle = selectedColorHex;
+  }
   cCtx.lineWidth = 14;
   cCtx.lineTo(pos.x, pos.y);
   cCtx.stroke();
