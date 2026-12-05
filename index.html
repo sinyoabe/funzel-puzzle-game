@@ -550,16 +550,34 @@
 
 
   .bonus-btn {
-    background: linear-gradient(180deg, #ff9ff3 0%, #f368e0 100%);
-    color: #fff;
-    -webkit-text-stroke: 0.6px #222;
-    text-shadow: 0 2px 0 #222;
-    box-shadow: 0 3px 0 #222;
-    animation: pulseBonus 2s infinite;
+    background: linear-gradient(180deg, #ffe066 0%, #ffa94d 100%) !important;
+    color: #1a1a1a !important;
+    -webkit-text-stroke: 0px transparent !important;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.8) !important;
+    border: 3px solid #222 !important;
+    border-radius: 16px !important;
+    padding: 8px 20px !important;
+    font-family: 'Fredoka One', 'Nunito', Tahoma, sans-serif !important;
+    font-size: 15.5px !important;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 0 #222, 0 6px 12px rgba(255, 146, 43, 0.35) !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    animation: bounceBonus 2.4s infinite ease-in-out;
   }
-  @keyframes pulseBonus {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.04); }
+  .bonus-btn:hover {
+    background: linear-gradient(180deg, #fff3bf 0%, #ff922b 100%) !important;
+    transform: translateY(-2px);
+  }
+  .bonus-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #222 !important;
+  }
+  @keyframes bounceBonus {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
   }
 
   /* ================= BONUS MEWARNAI SCREEN ================= */
@@ -781,8 +799,8 @@
       <div class="badge-sub">🧩 SINYOABE</div>
     </div>
 
+    <button class="bonus-btn" onclick="openColoringBonus()">🖍️ BONUS MEWARNAI</button>
     <div class="header-right">
-      <button class="sound-btn bonus-btn" onclick="openColoringBonus()">🎨 BONUS MEWARNAI</button>
       <button class="fs-btn" onclick="toggleFullScreen()">🖥️ Full Screen</button>
       <button id="soundToggle" class="sound-btn" onclick="toggleSound()">🔊 Suara: ON</button>
       
