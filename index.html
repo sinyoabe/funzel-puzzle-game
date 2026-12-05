@@ -797,7 +797,7 @@
       Pilih kategori favoritmu, susun kepingan puzzle warna-warni,<br>
       pecahkan rekor tercepat, dan kumpulkan semua bintang kemenangan!
     </p>
-    <button class="btn-start-game" onclick="enterFunZelGame()">▶️ MULAI BERMAIN!</button>
+    <button class="btn-start-game" onclick="turnColoringPage(1)">▶️ MULAI BERMAIN!</button>
   </div>
 </div>
 
@@ -1898,6 +1898,117 @@ let isPageTurning = false;
 
 function playPaperFlipSound() {
   try {
+    if (!soundEnabled) return;
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const bufferSize = ctx.sampleRate * 0.22;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(900, ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(2200, ctx.currentTime + 0.2);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.14, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.22);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start();
+  } catch (e) {}
+}
+
+function animatePageTurnAndLoad(newIdx, direction) {
+  if (isPageTurning || !curatedColoringList.length) return;
+  isPageTurning = true;
+  const c = document.getElementById('coloringCanvas');
+  const curlClass = direction === 'prev' ? 'page-curl-prev' : 'page-curl-next';
+
+  playPaperFlipSound();
+  if (c) c.classList.add(curlClass);
+
+  setTimeout(() => {
+    currentColoringIdx = (newIdx + curatedColoringList.length) % curatedColoringList.length;
+    loadColoringPage(currentColoringIdx, () => {
+      if (c) {
+        c.classList.remove('page-curl-next', 'page-curl-prev');
+      }
+      isPageTurning = false;
+    });
+  }, 300);
+}
+
+function prevColoringPage() {
+  animatePageTurnAndLoad(currentColoringIdx - 1, 'prev');
+}
+
+function nextColoringPage() {
+  animatePageTurnAndLoad(currentColoringIdx + 1, 'next');
+}
+
+function changeColoringPage(delta) {
+  animatePageTurnAndLoad(currentColoringIdx + delta, delta < 0 ? 'prev' : 'next');
+}
+
+
+let isPageTurning = false;
+
+function playPaperFlipSound() {
+  try {
+    if (typeof soundEnabled !== 'undefined' && !soundEnabled) return;
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const bufferSize = Math.floor(ctx.sampleRate * 0.22);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(900, ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(2200, ctx.currentTime + 0.2);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.14, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.22);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start();
+  } catch (e) {}
+}
+
+function turnColoringPage(delta) {
+  if (isPageTurning || !curatedColoringList || !curatedColoringList.length) return;
+  isPageTurning = true;
+
+  const c = document.getElementById('coloringCanvas');
+  const curlClass = delta < 0 ? 'page-curl-prev' : 'page-curl-next';
+
+  playPaperFlipSound();
+  if (c) c.classList.add(curlClass);
+
+  setTimeout(() => {
+    currentColoringIdx = (currentColoringIdx + delta + curatedColoringList.length) % curatedColoringList.length;
+    loadColoringPage(currentColoringIdx, () => {
+      if (c) {
+        c.classList.remove('page-curl-next', 'page-curl-prev');
+      }
+      isPageTurning = false;
+    });
+  }, 280);
+}
+
+
+let isPageTurning = false;
+
+function playPaperFlipSound() {
+  try {
     if (typeof soundEnabled !== 'undefined' && !soundEnabled) return;
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const bufferSize = Math.floor(ctx.sampleRate * 0.22);
@@ -1925,7 +2036,6 @@ function playPaperFlipSound() {
 function turnColoringPage(delta) {
   if (isPageTurning || typeof curatedColoringList === 'undefined' || !curatedColoringList.length) return;
   isPageTurning = true;
-
   const c = document.getElementById('coloringCanvas');
   const curlClass = delta < 0 ? 'page-curl-prev' : 'page-curl-next';
 
@@ -1954,7 +2064,6 @@ function loadColoringPage(idx, onReadyCallback) {
     cCtx.fillStyle = '#ffffff';
     cCtx.fillRect(0, 0, w, h);
 
-    // Ruang napas proporsional: atas bebas spiral jilid, bawah bebas label judul
     const padTop = 36;
     const padBottom = 56;
     const padSide = 48;
@@ -1982,7 +2091,6 @@ function loadColoringPage(idx, onReadyCallback) {
     }
     cCtx.putImageData(imgData, 0, 0);
 
-    // Bingkai kertas gambar tipis yang rapi di sekeliling ilustrasi
     cCtx.strokeStyle = '#222222';
     cCtx.lineWidth = 2.5;
     cCtx.strokeRect(dx - 2, dy - 2, dw + 4, dh + 4);
@@ -2227,14 +2335,6 @@ window.onload = () => {
   const firstCard = document.querySelector('.cat-card');
   if (firstCard) selectCategory(firstCard);
 };
-
-function enterFunZelGame() {
-  const sp = document.getElementById('splashScreen') || document.querySelector('.splash-overlay, .splash-screen, #splash');
-  if (sp) sp.style.display = 'none';
-  if (typeof initAudio === 'function') initAudio();
-  if (typeof playTone === 'function') playTone(523.25, 'sine', 0.15);
-}
-
 </script>
 </body>
 </html>
