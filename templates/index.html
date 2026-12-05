@@ -548,6 +548,188 @@
   }
   .btn-next { background: #ff4757; color: #fff; font-size: 16px; padding: 10px 22px; height: auto; }
 
+
+  .bonus-btn {
+    background: linear-gradient(180deg, #ff9ff3 0%, #f368e0 100%);
+    color: #fff;
+    -webkit-text-stroke: 0.6px #222;
+    text-shadow: 0 2px 0 #222;
+    box-shadow: 0 3px 0 #222;
+    animation: pulseBonus 2s infinite;
+  }
+  @keyframes pulseBonus {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+
+  /* ================= BONUS MEWARNAI SCREEN ================= */
+  #coloring-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    background: repeating-linear-gradient(90deg, #e6b87d 0px, #deb072 18px, #d4a363 20px, #e6b87d 40px);
+    padding: 12px;
+    flex-direction: row;
+    gap: 14px;
+    font-family: 'Nunito', Tahoma, sans-serif;
+  }
+
+  .sketchbook-area {
+    flex: 1;
+    background: #ffffff;
+    border: 4px solid #222;
+    border-radius: 14px;
+    box-shadow: 0 8px 0 #222, 0 12px 24px rgba(0,0,0,0.35);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .spiral-binding {
+    height: 28px;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 14px,
+      #333 14px,
+      #777 19px,
+      #222 24px,
+      transparent 24px,
+      transparent 42px
+    );
+    border-bottom: 2px dashed #ccc;
+    flex-shrink: 0;
+  }
+
+  .coloring-canvas-box {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    min-height: 0;
+    padding: 6px;
+  }
+
+  #coloringCanvas {
+    max-width: 100%;
+    max-height: 100%;
+    background: #fff;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .book-arrow {
+    position: absolute;
+    bottom: 12px;
+    width: 54px;
+    height: 46px;
+    background: #ffd43b;
+    border: 3px solid #222;
+    border-radius: 14px;
+    font-size: 24px;
+    font-weight: 900;
+    color: #222;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #222;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+  .book-arrow:active { transform: translateY(3px); box-shadow: 0 1px 0 #222; }
+  .book-arrow.prev { left: 14px; }
+  .book-arrow.next { right: 14px; }
+
+  .coloring-label-badge {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff3bf;
+    border: 3px solid #222;
+    border-radius: 20px;
+    padding: 4px 16px;
+    font-size: 13.5px;
+    font-weight: 900;
+    box-shadow: 0 3px 0 #222;
+    white-space: nowrap;
+  }
+
+  /* Panel Kayu Kanan (Alat & 28 Palet Warna) */
+  .wood-palette-panel {
+    width: 270px;
+    flex-shrink: 0;
+    background: rgba(255, 248, 231, 0.92);
+    border: 4px solid #222;
+    border-radius: 18px;
+    padding: 12px;
+    box-shadow: 0 8px 0 #222;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .wood-tool-btn {
+    background: #ffd43b;
+    border: 3px solid #222;
+    border-radius: 14px;
+    padding: 7px 6px;
+    font-family: 'Nunito', Tahoma;
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #222;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #222;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .wood-tool-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #222; }
+  .wood-tool-btn.active-mode { background: #51cf66; color: #fff; -webkit-text-stroke: 0.4px #222; }
+  .wood-tool-btn.stop-btn { background: #ff4757; color: #fff; }
+
+  .palette-title {
+    text-align: center;
+    font-family: 'Fredoka One', Tahoma, sans-serif;
+    font-size: 16px;
+    color: #d9480f;
+    margin: 8px 0 6px 0;
+  }
+
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    justify-items: center;
+    padding: 4px;
+  }
+
+  .color-swatch {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 3px solid #222;
+    box-shadow: inset 0 -4px 6px rgba(0,0,0,0.25), inset 0 4px 6px rgba(255,255,255,0.5), 0 3px 0 #222;
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .color-swatch:hover { transform: scale(1.1); }
+  .color-swatch.selected {
+    outline: 4px solid #ffd43b;
+    transform: scale(1.14);
+  }
+
   @media (max-width: 920px) {
     body { overflow-y: auto; }
     .main-layout { flex-direction: column; }
@@ -600,6 +782,7 @@
     </div>
 
     <div class="header-right">
+      <button class="sound-btn bonus-btn" onclick="openColoringBonus()">🎨 BONUS MEWARNAI</button>
       <button class="fs-btn" onclick="toggleFullScreen()">🖥️ Full Screen</button>
       <button id="soundToggle" class="sound-btn" onclick="toggleSound()">🔊 Suara: ON</button>
       <button type="button" class="admin-link" onclick="openAdminModal()">⚙️ Admin Gambar</button>
@@ -667,6 +850,34 @@
         </div>
       </div>
     </section>
+  </div>
+</div>
+
+
+<!-- LAYAR BONUS MEWARNAI -->
+<div id="coloring-screen">
+  <div class="sketchbook-area">
+    <div class="spiral-binding"></div>
+    <div class="coloring-canvas-box">
+      <canvas id="coloringCanvas" width="760" height="540"></canvas>
+      <button class="book-arrow prev" title="Gambar Sebelumnya" onclick="prevColoringPage()">◀</button>
+      <div class="coloring-label-badge" id="coloringPageInfo">🎨 Halaman 1 / 1</div>
+      <button class="book-arrow next" title="Gambar Berikutnya" onclick="nextColoringPage()">▶</button>
+    </div>
+  </div>
+
+  <div class="wood-palette-panel">
+    <div class="tool-grid">
+      <button class="wood-tool-btn" onclick="printColoringPage()" title="Cetak Gambar">🖨️ Print</button>
+      <button class="wood-tool-btn stop-btn" onclick="closeColoringBonus()" title="Kembali ke Puzzle">🛑 Keluar</button>
+      <button class="wood-tool-btn" onclick="saveColoringPage()" title="Simpan Hasil">📷 Simpan</button>
+      <button class="wood-tool-btn" onclick="resetCurrentColoring()" title="Hapus Semua Warna">🧽 Ulangi</button>
+      <button class="wood-tool-btn active-mode" id="modeFillBtn" onclick="setColorTool('fill')">🪣 Isi Warna</button>
+      <button class="wood-tool-btn" id="modeBrushBtn" onclick="setColorTool('brush')">🖌️ Kuas</button>
+    </div>
+
+    <div class="palette-title">🎨 Pilih Warna (28 Warna)</div>
+    <div class="swatch-grid" id="coloringPaletteGrid"></div>
   </div>
 </div>
 
@@ -1289,6 +1500,305 @@ async function submitAdminPwd() {
     document.getElementById('adminPwdInput').focus();
   }
 }
+
+
+// ================= FITUR BONUS MEWARNAI =================
+const COLOR_PALETTE_28 = [
+  '#ff1e1e', '#990000', '#74c0fc', '#1864ab',
+  '#ffe600', '#94d82d', '#2b8a3e', '#087f5b',
+  '#ff922b', '#d9480f', '#b197fc', '#5f3dc4',
+  '#ffdeeb', '#ff8787', '#e64980', '#a61e4d',
+  '#ffe8cc', '#d0bfff', '#a5d8ff', '#b2f2bb',
+  '#d2915b', '#8d5524', '#5c3a21', '#fcc2d7',
+  '#ffffff', '#ced4da', '#868e96', '#1a1a1a'
+];
+
+let selectedColorHex = '#ff1e1e';
+let colorToolMode = 'fill';
+let curatedColoringList = [];
+let coloringIndex = 0;
+let baseOutlineImageData = null;
+let isBrushDrawing = false;
+
+const cCanvas = document.getElementById('coloringCanvas');
+const cCtx = cCanvas.getContext('2d');
+
+function initColorPaletteUI() {
+  const grid = document.getElementById('coloringPaletteGrid');
+  if (grid.children.length > 0) return;
+  COLOR_PALETTE_28.forEach((hex, idx) => {
+    const btn = document.createElement('div');
+    btn.className = 'color-swatch' + (idx === 0 ? ' selected' : '');
+    btn.style.backgroundColor = hex;
+    btn.onclick = () => {
+      document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedColorHex = hex;
+      playTone(620, 'sine', 0.06);
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function setColorTool(mode) {
+  colorToolMode = mode;
+  document.getElementById('modeFillBtn').classList.toggle('active-mode', mode === 'fill');
+  document.getElementById('modeBrushBtn').classList.toggle('active-mode', mode === 'brush');
+  playTone(500, 'sine', 0.06);
+}
+
+// Kurasi cerdas: Pilih kategori paling ramah anak untuk diwarnai (ilustrasi & objek jelas)
+async function buildCuratedColoringList() {
+  if (curatedColoringList.length > 0) return;
+  const easyCategories = [
+    { slug: 'tokoh-animasi', name: 'Tokoh Animasi', limit: 12 },
+    { slug: 'mainan', name: 'Mainan', limit: 10 },
+    { slug: 'hewan-lucu', name: 'Hewan Lucu', limit: 8 },
+    { slug: 'transportasi', name: 'Transportasi', limit: 8 }
+  ];
+
+  for (const cat of easyCategories) {
+    let urls = [];
+    if (typeof STATIC_IMAGES !== 'undefined' && STATIC_IMAGES[cat.slug]) {
+      urls = STATIC_IMAGES[cat.slug];
+    } else {
+      try {
+        const res = await fetch('/api/images/' + cat.slug);
+        urls = await res.json();
+      } catch (e) {}
+    }
+    urls.slice(0, cat.limit).forEach((u, idx) => {
+      curatedColoringList.push({ url: u, label: `${cat.name} #${idx + 1}` });
+    });
+  }
+}
+
+async function openColoringBonus() {
+  playWinFanfare();
+  initColorPaletteUI();
+  await buildCuratedColoringList();
+  document.getElementById('coloring-screen').style.display = 'flex';
+  if (curatedColoringList.length > 0) {
+    loadColoringPage(coloringIndex);
+  }
+}
+
+function closeColoringBonus() {
+  playTone(400, 'sine', 0.08);
+  document.getElementById('coloring-screen').style.display = 'none';
+}
+
+function prevColoringPage() {
+  if (curatedColoringList.length === 0) return;
+  coloringIndex = (coloringIndex - 1 + curatedColoringList.length) % curatedColoringList.length;
+  playTone(480, 'sine', 0.07);
+  loadColoringPage(coloringIndex);
+}
+
+function nextColoringPage() {
+  if (curatedColoringList.length === 0) return;
+  coloringIndex = (coloringIndex + 1) % curatedColoringList.length;
+  playTone(560, 'sine', 0.07);
+  loadColoringPage(coloringIndex);
+}
+
+// Konversi otomatis gambar berwarna menjadi sketsa garis hitam putih tegas (Outline)
+function loadColoringPage(idx) {
+  const item = curatedColoringList[idx];
+  document.getElementById('coloringPageInfo').innerText =
+    `🎨 ${item.label} (${idx + 1} / ${curatedColoringList.length})`;
+
+  const srcImg = new Image();
+  srcImg.crossOrigin = 'Anonymous';
+  srcImg.onload = () => {
+    const w = cCanvas.width;
+    const h = cCanvas.height;
+    cCtx.fillStyle = '#ffffff';
+    cCtx.fillRect(0, 0, w, h);
+
+    // Hitung rasio gambar agar proporsional di tengah buku gambar
+    const scale = Math.min((w - 40) / srcImg.width, (h - 40) / srcImg.height);
+    const dw = Math.floor(srcImg.width * scale);
+    const dh = Math.floor(srcImg.height * scale);
+    const dx = Math.floor((w - dw) / 2);
+    const dy = Math.floor((h - dh) / 2);
+
+    cCtx.drawImage(srcImg, dx, dy, dw, dh);
+    const imgData = cCtx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+
+    // Ubah ke Grayscale
+    const gray = new Uint8ClampedArray(w * h);
+    for (let i = 0; i < w * h; i++) {
+      const p = i * 4;
+      gray[i] = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+    }
+
+    // Deteksi tepi (Sobel-like outline) untuk menghasilkan garis hitam tebal di atas kertas putih
+    const out = cCtx.createImageData(w, h);
+    const od = out.data;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        const p = i * 4;
+        if (x <= dx + 1 || x >= dx + dw - 2 || y <= dy + 1 || y >= dy + dh - 2) {
+          od[p] = 255; od[p + 1] = 255; od[p + 2] = 255; od[p + 3] = 255;
+          continue;
+        }
+        const gx = Math.abs(gray[i + 1] - gray[i - 1]);
+        const gy = Math.abs(gray[i + w] - gray[i - w]);
+        const edge = gx + gy;
+        const isLine = edge > 34 || gray[i] < 48;
+        const val = isLine ? 20 : 255;
+        od[p] = val;
+        od[p + 1] = val;
+        od[p + 2] = val;
+        od[p + 3] = 255;
+      }
+    }
+    cCtx.putImageData(out, 0, 0);
+    // Bingkai tipis area gambar agar pinggirannya tertutup rapi saat diisi warna
+    cCtx.strokeStyle = '#141414';
+    cCtx.lineWidth = 3;
+    cCtx.strokeRect(dx + 2, dy + 2, dw - 4, dh - 4);
+
+    baseOutlineImageData = cCtx.getImageData(0, 0, w, h);
+  };
+  srcImg.src = item.url;
+}
+
+function resetCurrentColoring() {
+  if (baseOutlineImageData) {
+    cCtx.putImageData(baseOutlineImageData, 0, 0);
+    playTone(350, 'triangle', 0.12);
+  }
+}
+
+function saveColoringPage() {
+  const link = document.createElement('a');
+  link.download = 'karya-mewarnai-sinyoabe.png';
+  link.href = cCanvas.toDataURL('image/png');
+  link.click();
+  playWinFanfare();
+}
+
+function printColoringPage() {
+  const dataUrl = cCanvas.toDataURL('image/png');
+  const win = window.open('', '_blank');
+  win.document.write(`<img src="${dataUrl}" style="width:100%;max-width:750px;" onload="window.print();window.close();">`);
+  win.document.close();
+}
+
+function hexToRgb(hex) {
+  const v = parseInt(hex.slice(1), 16);
+  return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+}
+
+// Algoritma Flood Fill cepat untuk mengisi warna di dalam garis outline
+function floodFillCanvas(startX, startY, fillHex) {
+  const w = cCanvas.width;
+  const h = cCanvas.height;
+  const imgData = cCtx.getImageData(0, 0, w, h);
+  const d = imgData.data;
+  const [fr, fg, fb] = hexToRgb(fillHex);
+
+  const sx = Math.floor(startX);
+  const sy = Math.floor(startY);
+  if (sx < 0 || sx >= w || sy < 0 || sy >= h) return;
+
+  const startIdx = (sy * w + sx) * 4;
+  const sr = d[startIdx], sg = d[startIdx + 1], sb = d[startIdx + 2];
+
+  // Jangan warnai garis outline hitam atau warna yang sama persis
+  if (sr < 60 && sg < 60 && sb < 60) return;
+  if (sr === fr && sg === fg && sb === fb) return;
+
+  const visited = new Uint8Array(w * h);
+  const stack = [[sx, sy]];
+
+  while (stack.length > 0) {
+    const [cx, cy] = stack.pop();
+    const pos = cy * w + cx;
+    if (visited[pos]) continue;
+
+    const p = pos * 4;
+    const r = d[p], g = d[p + 1], b = d[p + 2];
+    if (Math.abs(r - sr) > 45 || Math.abs(g - sg) > 45 || Math.abs(b - sb) > 45) continue;
+
+    visited[pos] = 1;
+    d[p] = fr;
+    d[p + 1] = fg;
+    d[p + 2] = fb;
+    d[p + 3] = 255;
+
+    if (cx > 0) stack.push([cx - 1, cy]);
+    if (cx < w - 1) stack.push([cx + 1, cy]);
+    if (cy > 0) stack.push([cx, cy - 1]);
+    if (cy < h - 1) stack.push([cx, cy + 1]);
+  }
+  cCtx.putImageData(imgData, 0, 0);
+  playSnapSound();
+}
+
+function getColorCanvasCoords(clientX, clientY) {
+  const rect = cCanvas.getBoundingClientRect();
+  return {
+    x: (clientX - rect.left) * (cCanvas.width / rect.width),
+    y: (clientY - rect.top) * (cCanvas.height / rect.height)
+  };
+}
+
+cCanvas.addEventListener('mousedown', (e) => {
+  const pos = getColorCanvasCoords(e.clientX, e.clientY);
+  if (colorToolMode === 'fill') {
+    floodFillCanvas(pos.x, pos.y, selectedColorHex);
+  } else {
+    isBrushDrawing = true;
+    cCtx.beginPath();
+    cCtx.moveTo(pos.x, pos.y);
+  }
+});
+
+cCanvas.addEventListener('mousemove', (e) => {
+  if (!isBrushDrawing || colorToolMode !== 'brush') return;
+  const pos = getColorCanvasCoords(e.clientX, e.clientY);
+  cCtx.lineCap = 'round';
+  cCtx.lineJoin = 'round';
+  cCtx.strokeStyle = selectedColorHex;
+  cCtx.lineWidth = 14;
+  cCtx.lineTo(pos.x, pos.y);
+  cCtx.stroke();
+});
+
+window.addEventListener('mouseup', () => { isBrushDrawing = false; });
+
+cCanvas.addEventListener('touchstart', (e) => {
+  if (e.touches.length > 0) {
+    e.preventDefault();
+    const pos = getColorCanvasCoords(e.touches[0].clientX, e.touches[0].clientY);
+    if (colorToolMode === 'fill') {
+      floodFillCanvas(pos.x, pos.y, selectedColorHex);
+    } else {
+      isBrushDrawing = true;
+      cCtx.beginPath();
+      cCtx.moveTo(pos.x, pos.y);
+    }
+  }
+}, { passive: false });
+
+cCanvas.addEventListener('touchmove', (e) => {
+  if (!isBrushDrawing || colorToolMode !== 'brush' || e.touches.length === 0) return;
+  e.preventDefault();
+  const pos = getColorCanvasCoords(e.touches[0].clientX, e.touches[0].clientY);
+  cCtx.lineCap = 'round';
+  cCtx.lineJoin = 'round';
+  cCtx.strokeStyle = selectedColorHex;
+  cCtx.lineWidth = 14;
+  cCtx.lineTo(pos.x, pos.y);
+  cCtx.stroke();
+}, { passive: false });
+
+cCanvas.addEventListener('touchend', () => { isBrushDrawing = false; });
 
 window.onload = () => {
   const firstCard = document.querySelector('.cat-card');
