@@ -2145,14 +2145,7 @@ window.onload = () => {
 };
 
 
-// === NAVIGASI HALAMAN MEWARNAI + ANIMASI GULUNGAN KERTAS 3D ===
-(function() {
-  let isCurlAnimating = false;
 
-  function playFlipSfx() {
-    try {
-      if (typeof soundEnabled !== 'undefined' && !soundEnabled) return;
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const bufSize = Math.floor(ctx.sampleRate * 0.28);
       const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
       const data = buf.getChannelData(0);
@@ -2315,6 +2308,184 @@ window.onload = () => {
       e.preventDefault();
       e.stopImmediatePropagation();
       window.stepColoringWithCurl(txt === '◀' ? -1 : 1);
+    }
+  }, true);
+})();
+
+
+
+// === NAVIGASI HALAMAN MEWARNAI + ANIMASI GULUNGAN KERTAS 3D (UNIVERSAL) ===
+(function() {
+  let isCurlAnimating = false;
+
+  function playFlipSfx() {
+    try {
+      if (typeof soundEnabled !== 'undefined' && !soundEnabled) return;
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const bufSize = Math.floor(ctx.sampleRate * 0.28);
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufSize) * Math.PI);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const flt = ctx.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.setValueAtTime(850, ctx.currentTime);
+      flt.frequency.exponentialRampToValueAtTime(2400, ctx.currentTime + 0.25);
+      const gn = ctx.createGain();
+      gn.gain.setValueAtTime(0.16, ctx.currentTime);
+      gn.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.28);
+      src.connect(flt);
+      flt.connect(gn);
+      gn.connect(ctx.destination);
+      src.start();
+    } catch (e) {}
+  }
+
+  function runPaperCurlAnimation(oldSnap, dir, doneCb) {
+    const canvasEl = document.getElementById('coloringCanvas');
+    if (!canvasEl) { doneCb(); return; }
+    const ctx = canvasEl.getContext('2d');
+    const w = canvasEl.width;
+    const h = canvasEl.height;
+
+    const newSnap = document.createElement('canvas');
+    newSnap.width = w;
+    newSnap.height = h;
+    newSnap.getContext('2d').drawImage(canvasEl, 0, 0);
+
+    const duration = 550;
+    const t0 = performance.now();
+
+    function frame(now) {
+      const rawT = Math.min(1, (now - t0) / duration);
+      const t = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+      ctx.clearRect(0, 0, w, h);
+
+      if (dir >= 0) {
+        const foldX = w * (1 - t);
+        const curlW = Math.sin(t * Math.PI) * 105 + 16;
+
+        ctx.drawImage(newSnap, 0, 0);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, foldX, h);
+        ctx.clip();
+        ctx.drawImage(oldSnap, 0, 0);
+        ctx.restore();
+
+        const drop = ctx.createLinearGradient(foldX, 0, foldX + curlW * 0.9, 0);
+        drop.addColorStop(0, 'rgba(0,0,0,0.32)');
+        drop.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = drop;
+        ctx.fillRect(foldX, 0, curlW * 0.9, h);
+
+        const backX = Math.max(0, foldX - curlW * 0.58);
+        const grad = ctx.createLinearGradient(backX, 0, foldX, 0);
+        grad.addColorStop(0, '#d5cfc0');
+        grad.addColorStop(0.45, '#ffffff');
+        grad.addColorStop(0.85, '#eae4d7');
+        grad.addColorStop(1, '#b5ad9c');
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.35)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetX = -6;
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(foldX, 0);
+        ctx.quadraticCurveTo(backX - 14, h * 0.5, foldX, h);
+        ctx.lineTo(foldX, 0);
+        ctx.fill();
+        ctx.restore();
+      } else {
+        const foldX = w * t;
+        const curlW = Math.sin(t * Math.PI) * 105 + 16;
+
+        ctx.drawImage(newSnap, 0, 0);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(foldX, 0, w - foldX, h);
+        ctx.clip();
+        ctx.drawImage(oldSnap, 0, 0);
+        ctx.restore();
+
+        const drop = ctx.createLinearGradient(foldX - curlW * 0.9, 0, foldX, 0);
+        drop.addColorStop(0, 'rgba(0,0,0,0)');
+        drop.addColorStop(1, 'rgba(0,0,0,0.32)');
+        ctx.fillStyle = drop;
+        ctx.fillRect(foldX - curlW * 0.9, 0, curlW * 0.9, h);
+
+        const frontX = Math.min(w, foldX + curlW * 0.58);
+        const grad = ctx.createLinearGradient(foldX, 0, frontX, 0);
+        grad.addColorStop(0, '#b5ad9c');
+        grad.addColorStop(0.15, '#eae4d7');
+        grad.addColorStop(0.55, '#ffffff');
+        grad.addColorStop(1, '#d5cfc0');
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.35)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetX = 6;
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(foldX, 0);
+        ctx.quadraticCurveTo(frontX + 14, h * 0.5, foldX, h);
+        ctx.lineTo(foldX, 0);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (rawT < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(newSnap, 0, 0);
+        doneCb();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function triggerColoringPageCurl(dir) {
+    if (isCurlAnimating) return;
+    if (typeof curatedColoringList === 'undefined' || !curatedColoringList.length) return;
+    const canvasEl = document.getElementById('coloringCanvas');
+    if (!canvasEl) return;
+
+    isCurlAnimating = true;
+    playFlipSfx();
+
+    const oldSnap = document.createElement('canvas');
+    oldSnap.width = canvasEl.width;
+    oldSnap.height = canvasEl.height;
+    oldSnap.getContext('2d').drawImage(canvasEl, 0, 0);
+
+    currentColoringIdx = (currentColoringIdx + dir + curatedColoringList.length) % curatedColoringList.length;
+
+    // Panggil loadColoringPage(idx) standar dan jalankan animasi gulung tepat setelah gambar baru tergambar
+    loadColoringPage(currentColoringIdx);
+    setTimeout(function() {
+      runPaperCurlAnimation(oldSnap, dir, function() {
+        isCurlAnimating = false;
+      });
+    }, 90);
+  }
+
+  // Tangkap klik tombol ◀ dan ▶ hanya saat layar mewarnai sedang tampil di layar
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const canvasEl = document.getElementById('coloringCanvas');
+    if (!canvasEl || canvasEl.offsetParent === null) return; // Layar mewarnai tidak sedang dibuka
+
+    const txt = (btn.textContent || '').trim();
+    if (txt === '◀' || txt === '▶') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      triggerColoringPageCurl(txt === '◀' ? -1 : 1);
     }
   }, true);
 })();
