@@ -797,7 +797,7 @@
       Pilih kategori favoritmu, susun kepingan puzzle warna-warni,<br>
       pecahkan rekor tercepat, dan kumpulkan semua bintang kemenangan!
     </p>
-    <button class="btn-start-game" onclick="turnColoringPage(1)">▶️ MULAI BERMAIN!</button>
+    <button class="btn-start-game" onclick="enterFunZelGame()">▶️ MULAI BERMAIN!</button>
   </div>
 </div>
 
@@ -1923,7 +1923,7 @@ function playPaperFlipSound() {
 }
 
 function turnColoringPage(delta) {
-  if (isPageTurning || !curatedColoringList || !curatedColoringList.length) return;
+  if (isPageTurning || typeof curatedColoringList === 'undefined' || !curatedColoringList.length) return;
   isPageTurning = true;
 
   const c = document.getElementById('coloringCanvas');
@@ -1935,9 +1935,7 @@ function turnColoringPage(delta) {
   setTimeout(() => {
     currentColoringIdx = (currentColoringIdx + delta + curatedColoringList.length) % curatedColoringList.length;
     loadColoringPage(currentColoringIdx, () => {
-      if (c) {
-        c.classList.remove('page-curl-next', 'page-curl-prev');
-      }
+      if (c) c.classList.remove('page-curl-next', 'page-curl-prev');
       isPageTurning = false;
     });
   }, 280);
@@ -2229,6 +2227,14 @@ window.onload = () => {
   const firstCard = document.querySelector('.cat-card');
   if (firstCard) selectCategory(firstCard);
 };
+
+function enterFunZelGame() {
+  const sp = document.getElementById('splashScreen') || document.querySelector('.splash-overlay, .splash-screen, #splash');
+  if (sp) sp.style.display = 'none';
+  if (typeof initAudio === 'function') initAudio();
+  if (typeof playTone === 'function') playTone(523.25, 'sine', 0.15);
+}
+
 </script>
 </body>
 </html>
