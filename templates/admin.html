@@ -34,6 +34,7 @@
     <form method="POST" enctype="multipart/form-data">
       <strong>Upload Gambar Baru (Bisa pilih banyak sekaligus):</strong><br><br>
       <select name="category" required style="padding:6px;">
+        <option value="mewarnai">🎨 Khusus Mewarnai (Bonus)</option>
         {% for slug, name in categories.items() %}
         <option value="{{ slug }}">{{ name }}</option>
         {% endfor %}

@@ -1526,7 +1526,7 @@ const cCtx = cCanvas.getContext('2d');
 
 function initColorPaletteUI() {
   const grid = document.getElementById('coloringPaletteGrid');
-  if (grid.children.length > 0) return;
+  if (!grid || grid.children.length > 0) return;
   COLOR_PALETTE_28.forEach((hex, idx) => {
     const btn = document.createElement('div');
     btn.className = 'color-swatch' + (idx === 0 ? ' selected' : '');
@@ -1548,7 +1548,6 @@ function setColorTool(mode) {
   playTone(500, 'sine', 0.06);
 }
 
-// Muat gambar khusus mewarnai dari database khusus (/api/coloring-images atau STATIC_COLORING_IMAGES)
 function generateDefaultFrogSketch() {
   const c = document.createElement('canvas');
   c.width = 760; c.height = 540;
@@ -1567,7 +1566,7 @@ function generateDefaultFrogSketch() {
   x.closePath();
   x.stroke();
 
-  // Badan & kaki katak
+  // Badan katak
   x.beginPath();
   x.ellipse(365, 290, 95, 82, -0.15, 0, Math.PI * 2);
   x.stroke();
@@ -1641,7 +1640,35 @@ function openAdminFromColoring() {
   openAdminModal();
 }
 
-// Render gambar sketsa mewarnai secara presisi (mempertahankan garis hitam asli yang tajam)
+async function openColoringBonus() {
+  document.getElementById('coloring-screen').style.display = 'flex';
+  playWinFanfare();
+  initColorPaletteUI();
+  await buildCuratedColoringList();
+  if (curatedColoringList.length > 0) {
+    loadColoringPage(coloringIndex);
+  }
+}
+
+function closeColoringBonus() {
+  playTone(400, 'sine', 0.08);
+  document.getElementById('coloring-screen').style.display = 'none';
+}
+
+function prevColoringPage() {
+  if (curatedColoringList.length === 0) return;
+  coloringIndex = (coloringIndex - 1 + curatedColoringList.length) % curatedColoringList.length;
+  playTone(480, 'sine', 0.07);
+  loadColoringPage(coloringIndex);
+}
+
+function nextColoringPage() {
+  if (curatedColoringList.length === 0) return;
+  coloringIndex = (coloringIndex + 1) % curatedColoringList.length;
+  playTone(560, 'sine', 0.07);
+  loadColoringPage(coloringIndex);
+}
+
 function loadColoringPage(idx) {
   const item = curatedColoringList[idx];
   document.getElementById('coloringPageInfo').innerText =
@@ -1663,7 +1690,6 @@ function loadColoringPage(idx) {
 
     cCtx.drawImage(srcImg, dx, dy, dw, dh);
 
-    // Tajamkan garis hitam & bersihkan abu-abu kertas agar flood-fill super rapi
     const imgData = cCtx.getImageData(0, 0, w, h);
     const d = imgData.data;
     for (let i = 0; i < d.length; i += 4) {
@@ -1712,7 +1738,6 @@ function hexToRgb(hex) {
   return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
 }
 
-// Algoritma Flood Fill cepat untuk mengisi warna di dalam garis outline
 function floodFillCanvas(startX, startY, fillHex) {
   const w = cCanvas.width;
   const h = cCanvas.height;
@@ -1727,7 +1752,6 @@ function floodFillCanvas(startX, startY, fillHex) {
   const startIdx = (sy * w + sx) * 4;
   const sr = d[startIdx], sg = d[startIdx + 1], sb = d[startIdx + 2];
 
-  // Jangan warnai garis outline hitam atau warna yang sama persis
   if (sr < 60 && sg < 60 && sb < 60) return;
   if (sr === fr && sg === fg && sb === fb) return;
 

@@ -128,6 +128,11 @@ def admin():
             'name': info['name'],
             'files': [f for f in sorted(os.listdir(cat_path)) if allowed_file(f)]
         }
+    os.makedirs(c_dir, exist_ok=True)
+    c_dir = os.path.join(UPLOAD_FOLDER, 'mewarnai')
+    os.makedirs(c_dir, exist_ok=True)
+    c_files = [f for f in sorted(os.listdir(c_dir)) if allowed_file(f)]
+    {k: v['name'] for k, v in CATEGORIES.items( = [{'slug': 'mewarnai', 'name': '🎨 Khusus Mewarnai (Bonus)', 'emoji': '🖍️', 'color': '#f368e0', 'images': c_files, 'files': c_files, 'count': len(c_files)}] + list({k: v['name'] for k, v in CATEGORIES.items()
     return render_template('admin.html', categories={k: v['name'] for k, v in CATEGORIES.items()}, inventory=inventory, message=message)
 
 @app.route('/admin/delete', methods=['POST'])
@@ -145,7 +150,6 @@ def delete_image():
 
 @app.route('/api/coloring-images')
 def get_coloring_images():
-    c_dir = os.path.join(UPLOAD_FOLDER, 'mewarnai')
     os.makedirs(c_dir, exist_ok=True)
     files = [f for f in sorted(os.listdir(c_dir)) if allowed_file(f)]
     return jsonify([f"/static/images/mewarnai/{f}" for f in files])
