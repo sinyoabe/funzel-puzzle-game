@@ -580,7 +580,6 @@
     50% { transform: translateY(-2px); }
   }
 
-  /* Animasi Kertas Buku Menggulung saat berganti halaman */
   #coloringCanvas {
     transform-origin: left center;
     transition: transform 0.36s cubic-bezier(0.45, 0.05, 0.55, 0.95), opacity 0.36s ease, filter 0.36s ease;
@@ -797,7 +796,7 @@
       Pilih kategori favoritmu, susun kepingan puzzle warna-warni,<br>
       pecahkan rekor tercepat, dan kumpulkan semua bintang kemenangan!
     </p>
-    <button class="btn-start-game" onclick="turnColoringPage(1)">▶️ MULAI BERMAIN!</button>
+    <button class="btn-start-game" onclick="startGameFromWelcome()">▶️ MULAI BERMAIN!</button>
   </div>
 </div>
 
@@ -870,8 +869,8 @@
       </div>
 
       <div class="canvas-wrapper">
-        <button class="stage-arrow left" title="Gambar Sebelumnya" onclick="turnColoringPage(-1)">◀</button>
-        <button class="stage-arrow right" title="Gambar Berikutnya" onclick="turnColoringPage(1)">▶</button>
+        <button class="stage-arrow left" title="Gambar Sebelumnya" onclick="prevImage()">◀</button>
+        <button class="stage-arrow right" title="Gambar Berikutnya" onclick="nextImage()">▶</button>
 
         <canvas id="puzzleCanvas" width="1060" height="560"></canvas>
 
@@ -896,9 +895,9 @@
     <div class="spiral-binding"></div>
     <div class="coloring-canvas-box">
       <canvas id="coloringCanvas" width="760" height="540"></canvas>
-      <button class="book-arrow prev" title="Gambar Sebelumnya" onclick="turnColoringPage(-1)">◀</button>
+      <button class="book-arrow prev" title="Gambar Sebelumnya" onclick="prevColoringPage()">◀</button>
       <div class="coloring-label-badge" id="coloringPageInfo">🎨 Halaman 1 / 1</div>
-      <button class="book-arrow next" title="Gambar Berikutnya" onclick="turnColoringPage(1)">▶</button>
+      <button class="book-arrow next" title="Gambar Berikutnya" onclick="nextColoringPage()">▶</button>
     </div>
   </div>
 
@@ -1845,114 +1844,18 @@ function closeColoringBonus() {
   document.getElementById('coloring-screen').style.display = 'none';
 }
 
-let isPageTurning = false;
-
-function playPaperFlipSound() {
-  try {
-    if (!soundEnabled) return;
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const bufferSize = ctx.sampleRate * 0.22;
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
-    }
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(900, ctx.currentTime);
-    filter.frequency.exponentialRampToValueAtTime(2200, ctx.currentTime + 0.2);
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.14, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.22);
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    noise.start();
-  } catch (e) {}
-}
-
-function animatePageTurnAndLoad(newIdx, direction) {
-  if (isPageTurning || !curatedColoringList.length) return;
-  isPageTurning = true;
-  const c = document.getElementById('coloringCanvas');
-  const curlClass = direction === 'prev' ? 'page-curl-prev' : 'page-curl-next';
-
-  playPaperFlipSound();
-  if (c) c.classList.add(curlClass);
-
-  setTimeout(() => {
-    currentColoringIdx = (newIdx + curatedColoringList.length) % curatedColoringList.length;
-    loadColoringPage(currentColoringIdx, () => {
-      if (c) {
-        c.classList.remove('page-curl-next', 'page-curl-prev');
-      }
-      isPageTurning = false;
-    });
-  }, 300);
-}
-
 function prevColoringPage() {
-  animatePageTurnAndLoad(currentColoringIdx - 1, 'prev');
+  if (curatedColoringList.length === 0) return;
+  coloringIndex = (coloringIndex - 1 + curatedColoringList.length) % curatedColoringList.length;
+  playTone(480, 'sine', 0.07);
+  loadColoringPage(coloringIndex);
 }
 
 function nextColoringPage() {
-  animatePageTurnAndLoad(currentColoringIdx + 1, 'next');
-}
-
-function changeColoringPage(delta) {
-  animatePageTurnAndLoad(currentColoringIdx + delta, delta < 0 ? 'prev' : 'next');
-}
-
-
-let isPageTurning = false;
-
-function playPaperFlipSound() {
-  try {
-    if (typeof soundEnabled !== 'undefined' && !soundEnabled) return;
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const bufferSize = Math.floor(ctx.sampleRate * 0.22);
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
-    }
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(900, ctx.currentTime);
-    filter.frequency.exponentialRampToValueAtTime(2200, ctx.currentTime + 0.2);
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.14, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.22);
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    noise.start();
-  } catch (e) {}
-}
-
-function turnColoringPage(delta) {
-  if (isPageTurning || !curatedColoringList || !curatedColoringList.length) return;
-  isPageTurning = true;
-
-  const c = document.getElementById('coloringCanvas');
-  const curlClass = delta < 0 ? 'page-curl-prev' : 'page-curl-next';
-
-  playPaperFlipSound();
-  if (c) c.classList.add(curlClass);
-
-  setTimeout(() => {
-    currentColoringIdx = (currentColoringIdx + delta + curatedColoringList.length) % curatedColoringList.length;
-    loadColoringPage(currentColoringIdx, () => {
-      if (c) {
-        c.classList.remove('page-curl-next', 'page-curl-prev');
-      }
-      isPageTurning = false;
-    });
-  }, 280);
+  if (curatedColoringList.length === 0) return;
+  coloringIndex = (coloringIndex + 1) % curatedColoringList.length;
+  playTone(560, 'sine', 0.07);
+  loadColoringPage(coloringIndex);
 }
 
 
