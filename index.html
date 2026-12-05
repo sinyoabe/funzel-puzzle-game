@@ -760,15 +760,15 @@
 
   /* Kunci proporsi kertas buku gambar sesuai ukuran 1024x700 */
   .coloring-paper-wrap, .coloring-board, #coloringPaperWrap {
-    max-width: 1024px !important;
-    aspect-ratio: 1024 / 700;
+    max-width: 1180px !important;
+    aspect-ratio: 1180 / 720;
     margin: 0 auto !important;
   }
   #coloringCanvas {
     width: 100% !important;
     height: 100% !important;
-    max-width: 1024px !important;
-    max-height: 700px !important;
+    max-width: 1180px !important;
+    max-height: 720px !important;
     object-fit: contain;
   }
 
@@ -940,7 +940,7 @@
   <div class="sketchbook-area">
     <div class="spiral-binding"></div>
     <div class="coloring-canvas-box">
-      <canvas id="coloringCanvas" width="1024" height="700"></canvas>
+      <canvas id="coloringCanvas" width="1180" height="720"></canvas>
       <button class="book-arrow prev" title="Gambar Sebelumnya" onclick="prevColoringPage()">◀</button>
       <div class="coloring-label-badge" id="coloringPageInfo">🎨 Halaman 1 / 1</div>
       <button class="book-arrow next" title="Gambar Berikutnya" onclick="nextColoringPage()">▶</button>
@@ -1919,9 +1919,9 @@ function loadColoringPage(idx) {
     cCtx.fillRect(0, 0, w, h);
 
     // Ruang napas proporsional di tengah kertas buku gambar
-    const padTop = 14;
-    const padBottom = 42;
-    const padSide = 16;
+    const padTop = 6;
+    const padBottom = 34;
+    const padSide = 8;
     const availW = w - padSide * 2;
     const availH = h - padTop - padBottom;
 
