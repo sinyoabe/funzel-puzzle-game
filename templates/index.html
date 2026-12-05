@@ -1617,18 +1617,20 @@ async function buildCuratedColoringList() {
     try {
       const res = await fetch('/api/coloring-images');
       urls = await res.json();
-    } catch (e) {}
+    } catch (err) {}
   }
 
   urls.forEach((u, idx) => {
-    const rawName = decodeURIComponent(u.split('/').pop().replace(/\.[^/.]+$/, ''));
-    const cleanName = /^(pexels|image|img|\d+)/i.test(rawName)
+    const filePart = decodeURIComponent(u.split('/').pop());
+    const dotIdx = filePart.lastIndexOf('.');
+    const rawName = dotIdx > 0 ? filePart.substring(0, dotIdx) : filePart;
+    const isGeneric = /^(pexels|image|img|[0-9]+)/i.test(rawName);
+    const cleanName = isGeneric
       ? `Sketsa Mewarnai #${idx + 1}`
-      : rawName.replace(/[-_]+/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+      : rawName.replace(/[-_]+/g, ' ').toUpperCase();
     curatedColoringList.push({ url: u, label: cleanName });
   });
 
-  // Selalu sertakan sketsa katak bawaan jika belum ada gambar yang diupload
   if (curatedColoringList.length === 0) {
     curatedColoringList.push({ url: generateDefaultFrogSketch(), label: 'Katak & Teratai (Contoh)' });
   }
