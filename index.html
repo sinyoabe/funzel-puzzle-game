@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FUN-Zel SINYOABE - Game Puzzle Seru Anak!</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;800;900&display=swap');
+
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: 'Nunito', 'Comic Sans MS', Tahoma, sans-serif;
+    background: linear-gradient(180deg, #4facfe 0%, #00f2fe 55%, #8ce99a 55%, #51cf66 100%);
+    padding: 8px;
+    color: #2c3e50;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ================= WELCOME SCREEN ================= */
+  #welcome-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: radial-gradient(circle at center, #4facfe 0%, #00c6fb 60%, #005bea 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+  #welcome-screen.hide {
+    opacity: 0;
+    transform: scale(1.08);
+    pointer-events: none;
+  }
+
+  .welcome-card {
+    background: #fffdf5;
+    border: 6px solid #222;
+    border-radius: 36px;
+    padding: 36px 48px;
+    max-width: 680px;
+    width: 95%;
+    box-shadow: 0 14px 0 #222, 0 25px 50px rgba(0,0,0,0.35);
+    position: relative;
+    animation: floatCard 3s ease-in-out infinite;
+  }
+  @keyframes floatCard {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .welcome-deco {
+    font-size: 46px;
+    margin-bottom: 6px;
+    letter-spacing: 12px;
+  }
+
+  .welcome-logo {
+    font-family: 'Fredoka One', 'Comic Sans MS', cursive, sans-serif;
+    font-size: 76px;
+    letter-spacing: 3px;
+    margin: 0;
+    line-height: 1.05;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .welcome-logo span {
+    display: inline-block;
+    -webkit-text-stroke: 3.5px #222;
+    text-shadow: 0 8px 0 #222;
+  }
+
+  .welcome-tagline {
+    display: inline-block;
+    background: #ffd43b;
+    color: #222;
+    font-size: 18px;
+    font-weight: 900;
+    padding: 6px 20px;
+    border-radius: 30px;
+    border: 3px solid #222;
+    box-shadow: 0 4px 0 #222;
+    margin: 14px 0 16px 0;
+  }
+
+  .welcome-desc {
+    font-size: 17px;
+    font-weight: 800;
+    color: #495057;
+    margin: 0 0 26px 0;
+    line-height: 1.4;
+  }
+
+  .btn-start-game {
+    font-family: 'Fredoka One', 'Comic Sans MS', cursive, sans-serif;
+    font-size: 28px;
+    letter-spacing: 1.5px;
+    background: linear-gradient(180deg, #ff6b6b 0%, #ff4757 100%);
+    color: #fff;
+    -webkit-text-stroke: 1.2px #222;
+    text-shadow: 0 3px 0 #222;
+    padding: 16px 44px;
+    border: 4px solid #222;
+    border-radius: 26px;
+    cursor: pointer;
+    box-shadow: 0 8px 0 #222, 0 12px 20px rgba(255, 71, 87, 0.45);
+    transition: transform 0.12s;
+    animation: pulseBtn 1.6s infinite;
+  }
+  @keyframes pulseBtn {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  .btn-start-game:hover { background: #ff5252; }
+  .btn-start-game:active { transform: translateY(5px); box-shadow: 0 3px 0 #222; }
+
+  /* ================= MAIN CONTAINER ================= */
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    background: #fffdf5;
+    padding: 10px 16px;
+    border: 4px solid #ff9f1c;
+    border-radius: 22px;
+    box-shadow: 0 6px 0 #e67e22, 0 10px 25px rgba(0,0,0,0.18);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+    gap: 8px;
+  }
+
+  .logo-box { display: flex; align-items: center; gap: 6px; }
+  .game-title {
+    font-family: 'Fredoka One', 'Comic Sans MS', cursive, sans-serif;
+    font-size: 34px;
+    letter-spacing: 2px;
+    margin: 0;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+  }
+  .game-title span {
+    display: inline-block;
+    -webkit-text-stroke: 2.2px #222;
+    text-shadow: 0 4px 0 #222;
+    transition: transform 0.2s;
+  }
+  .game-title span:hover { transform: scale(1.15) rotate(-5deg); }
+  .l-f { color: #ff4757; transform: rotate(-6deg); }
+  .l-u { color: #ffa502; transform: rotate(3deg); }
+  .l-n { color: #2ed573; transform: rotate(-4deg); }
+  .l-dash { color: #ffffff; margin: 0 2px; }
+  .l-z { color: #1e90ff; transform: rotate(5deg); font-size: 38px; }
+  .l-e { color: #ff6b81; transform: rotate(-3deg); }
+  .l-l { color: #eccc68; transform: rotate(6deg); }
+
+  .badge-sub {
+    background: #ff4757;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 2px solid #222;
+    box-shadow: 0 3px 0 #222;
+    margin-left: 8px;
+  }
+
+  .header-right { display: flex; gap: 8px; align-items: center; }
+
+  .sound-btn, .admin-link, .fs-btn {
+    font-family: 'Nunito', Tahoma, sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 12px;
+    border: 3px solid #222;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.1s;
+  }
+  .sound-btn { background: #ffeaa7; color: #222; box-shadow: 0 3px 0 #222; }
+  .fs-btn { background: #74b9ff; color: #222; box-shadow: 0 3px 0 #222; }
+  .admin-link { background: #6c5ce7; color: #fff; box-shadow: 0 3px 0 #222; }
+  .sound-btn:active, .admin-link:active, .fs-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #222; }
+
+  /* Layout Utama Full Height */
+  .main-layout {
+    display: flex;
+    gap: 14px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* Sidebar Kiri */
+  .category-sidebar {
+    width: 310px;
+    flex-shrink: 0;
+    background: #fff3bf;
+    border: 3px solid #222;
+    border-radius: 18px;
+    padding: 10px;
+    box-shadow: 0 4px 0 #fab005;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .sidebar-title {
+    font-family: 'Fredoka One', 'Comic Sans MS', cursive;
+    font-size: 18px;
+    color: #e67700;
+    text-align: center;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+    letter-spacing: 0.5px;
+  }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .cat-card {
+    background: #fff;
+    border: 3px solid #222;
+    border-radius: 14px;
+    padding: 5px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #222;
+    transition: transform 0.15s, background 0.15s;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .cat-card:hover { transform: scale(1.02); }
+  .cat-card:active { transform: translateY(2px); box-shadow: 0 1px 0 #222; }
+
+  .cat-card.active {
+    background: #ffd43b;
+    border-color: #222;
+    box-shadow: 0 4px 0 #e67700;
+  }
+
+  .cat-card.active::after {
+    content: '⭐';
+    position: absolute;
+    top: -6px;
+    right: -4px;
+    font-size: 16px;
+    z-index: 2;
+    filter: drop-shadow(0 2px 0 #222);
+  }
+
+  .cat-thumb-wrap {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 2px solid #222;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+    position: relative;
+  }
+
+  .cat-thumb-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .cat-emoji-fallback { font-size: 36px; }
+
+  .cat-count-badge {
+    position: absolute;
+    bottom: 3px;
+    right: 4px;
+    background: rgba(0, 0, 0, 0.75);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 8px;
+  }
+
+  .cat-name {
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1.15;
+    color: #222;
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Area Permainan Kanan */
+  .game-section {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+    background: #e3f2fd;
+    padding: 8px 12px;
+    border: 3px solid #222;
+    border-radius: 16px;
+    box-shadow: 0 3px 0 #90caf9;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  select {
+    font-family: 'Nunito', Tahoma, sans-serif;
+    padding: 6px 10px;
+    font-size: 13.5px;
+    font-weight: 800;
+    border: 3px solid #222;
+    border-radius: 11px;
+    background: #fff;
+    color: #222;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #222;
+    height: 35px;
+  }
+
+  .btn-game {
+    font-family: 'Nunito', Tahoma, sans-serif;
+    padding: 6px 14px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #fff;
+    border: 3px solid #222;
+    border-radius: 11px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #222;
+    transition: transform 0.1s;
+    height: 35px;
+  }
+  .btn-game:active { transform: translateY(2px); box-shadow: 0 1px 0 #222; }
+  .btn-shuffle { background: #1e90ff; }
+  .btn-shuffle:hover { background: #3742fa; }
+
+  .stats-group {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .timer-pill {
+    background: #ffe066;
+    color: #222;
+    font-size: 14px;
+    font-weight: 900;
+    padding: 4px 12px;
+    border: 3px solid #222;
+    border-radius: 20px;
+    box-shadow: 0 3px 0 #222;
+  }
+
+  .best-pill {
+    background: #ffd8a8;
+    color: #d9480f;
+    font-size: 13px;
+    font-weight: 900;
+    padding: 4px 11px;
+    border: 3px solid #222;
+    border-radius: 20px;
+    box-shadow: 0 3px 0 #222;
+  }
+
+  .progress-pill {
+    background: #2ed573;
+    color: #fff;
+    -webkit-text-stroke: 0.5px #222;
+    text-shadow: 1px 1px 0 #222;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 4px 14px;
+    border: 3px solid #222;
+    border-radius: 20px;
+    box-shadow: 0 3px 0 #222;
+  }
+
+  /* Area Canvas Puzzle + Panah Kiri & Kanan Besar */
+  .canvas-wrapper {
+    position: relative;
+    background: #fff9db;
+    border: 4px dashed #ffa94d;
+    border-radius: 16px;
+    padding: 6px 46px;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stage-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 20;
+    width: 52px;
+    height: 76px;
+    background: linear-gradient(180deg, #ffbe0b 0%, #ff9f1c 100%);
+    color: #fff;
+    font-family: 'Fredoka One', Tahoma, sans-serif;
+    font-size: 28px;
+    -webkit-text-stroke: 1.5px #222;
+    text-shadow: 0 3px 0 #222;
+    border: 4px solid #222;
+    border-radius: 18px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #222, 0 8px 16px rgba(0,0,0,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .stage-arrow:hover {
+    background: linear-gradient(180deg, #ffd166 0%, #ffb703 100%);
+    transform: translateY(-50%) scale(1.08);
+  }
+  .stage-arrow:active {
+    transform: translateY(calc(-50% + 4px));
+    box-shadow: 0 2px 0 #222;
+  }
+  .stage-arrow.left { left: 8px; }
+  .stage-arrow.right { right: 8px; }
+
+  canvas {
+    border-radius: 10px;
+    background: radial-gradient(circle at 75% 50%, #fffdf7 0%, #f1f3f5 100%);
+    cursor: grab;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+  canvas:active { cursor: grabbing; }
+
+  /* Overlay Menang + Kartu Info Edukatif & Rekor */
+  #win-overlay {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    border: 5px solid #222;
+    border-radius: 26px;
+    padding: 22px 32px;
+    text-align: center;
+    box-shadow: 0 10px 0 #222, 0 20px 40px rgba(0,0,0,0.35);
+    z-index: 30;
+    min-width: 360px;
+    max-width: 90%;
+    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes popIn {
+    0% { transform: translate(-50%, -50%) scale(0.4); }
+    100% { transform: translate(-50%, -50%) scale(1); }
+  }
+  #win-overlay h2 {
+    font-family: 'Fredoka One', 'Comic Sans MS', cursive, sans-serif;
+    font-size: 30px;
+    color: #2ed573;
+    -webkit-text-stroke: 2px #222;
+    text-shadow: 0 4px 0 #222;
+    margin: 0 0 8px 0;
+  }
+  .win-edu-card {
+    background: #e7f5ff;
+    border: 3px solid #222;
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin: 10px 0;
+  }
+  .win-edu-title {
+    font-size: 17px;
+    font-weight: 900;
+    color: #1864ab;
+    margin-bottom: 3px;
+  }
+  .win-edu-fact {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #343a40;
+  }
+  .win-time-box {
+    display: inline-block;
+    background: #fff3bf;
+    border: 2px solid #222;
+    border-radius: 12px;
+    padding: 4px 12px;
+    font-size: 14px;
+    font-weight: 900;
+    margin-bottom: 12px;
+  }
+  .new-record-badge {
+    display: inline-block;
+    background: #ff4757;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-left: 6px;
+  }
+  .btn-next { background: #ff4757; color: #fff; font-size: 16px; padding: 10px 22px; height: auto; }
+
+  @media (max-width: 920px) {
+    body { overflow-y: auto; }
+    .main-layout { flex-direction: column; }
+    .category-sidebar { width: 100%; height: auto; }
+    .cat-grid { display: flex; overflow-x: auto; padding-bottom: 6px; gap: 10px; }
+    .cat-card { min-width: 115px; height: 110px; flex-shrink: 0; }
+    .canvas-wrapper { padding: 6px 36px; }
+    .stage-arrow { width: 42px; height: 60px; font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- WELCOME SCREEN OPENING -->
+<div id="welcome-screen">
+  <div class="welcome-card">
+    <div class="welcome-deco">🧩🎨🚀🦁</div>
+    <h1 class="welcome-logo">
+      <span class="l-f">F</span>
+      <span class="l-u">U</span>
+      <span class="l-n">N</span>
+      <span class="l-dash">-</span>
+      <span class="l-z" style="font-size:84px;">Z</span>
+      <span class="l-e">e</span>
+      <span class="l-l">l</span>
+    </h1>
+    <div class="welcome-tagline">🌟 PETUALANGAN PUZZLE SERU SINYOABE 🌟</div>
+    <p class="welcome-desc">
+      Pilih kategori favoritmu, susun kepingan puzzle warna-warni,<br>
+      pecahkan rekor tercepat, dan kumpulkan semua bintang kemenangan!
+    </p>
+    <button class="btn-start-game" onclick="startGameFromWelcome()">▶️ MULAI BERMAIN!</button>
+  </div>
+</div>
+
+<!-- MAIN GAME SCREEN -->
+<div class="container">
+  <div class="header">
+    <div class="logo-box">
+      <h1 class="game-title">
+        <span class="l-f">F</span>
+        <span class="l-u">U</span>
+        <span class="l-n">N</span>
+        <span class="l-dash">-</span>
+        <span class="l-z">Z</span>
+        <span class="l-e">e</span>
+        <span class="l-l">l</span>
+      </h1>
+      <div class="badge-sub">🧩 SINYOABE</div>
+    </div>
+
+    <div class="header-right">
+      <button class="fs-btn" onclick="toggleFullScreen()">🖥️ Full Screen</button>
+      <button id="soundToggle" class="sound-btn" onclick="toggleSound()">🔊 Suara: ON</button>
+      
+    </div>
+  </div>
+
+  <div class="main-layout">
+    <!-- Sidebar Kiri -->
+    <aside class="category-sidebar">
+      <div class="sidebar-title">🎨 Pilih Kategori</div>
+      <div class="cat-grid" id="categoryGrid">
+
+        <div class="cat-card active" data-slug="hewan-lucu" data-name="Hewan Lucu" onclick="selectCategory(this)">
+          <div class="cat-thumb-wrap" style="background: #ff6b6b;">
+            <img src="static/images/hewan-lucu/pexels-antony-z-2155402014-33715739.jpg" alt="Hewan Lucu">
+            <span class="cat-count-badge">10</span>
+          </div>
+          <div class="cat-name">🐶 Hewan Lucu</div>
+        </div>
+
+        <div class="cat-card" data-slug="transportasi" data-name="Transportasi" onclick="selectCategory(this)">
+          <div class="cat-thumb-wrap" style="background: #4dabf7;">
+            <img src="static/images/transportasi/pexels-ashlyn-decorges-2160142324-39627577.jpg" alt="Transportasi">
+            <span class="cat-count-badge">21</span>
+          </div>
+          <div class="cat-name">🚀 Transportasi</div>
+        </div>
+
+        <div class="cat-card" data-slug="olahraga" data-name="Olahraga" onclick="selectCategory(this)">
+          <div class="cat-thumb-wrap" style="background: #51cf66;">
+            <img src="static/images/olahraga/pexels-alparslan-uzun-606841680-18521752.jpg" alt="Olahraga">
+            <span class="cat-count-badge">12</span>
+          </div>
+          <div class="cat-name">⚽ Olahraga</div>
+        </div>
+
+        <div class="cat-card" data-slug="masakan-dunia" data-name="Masakan Dunia" onclick="selectCategory(this)">
+          <div class="cat-thumb-wrap" style="background: #ffa94d;">
+            <img src="static/images/masakan-dunia/pexels-97162002-9275194.jpg" alt="Masakan Dunia">
+            <span class="cat-count-badge">26</span>
+          </div>
+          <div class="cat-name">🍔 Masakan Dunia</div>
+        </div>
+
+        <div class="cat-card" data-slug="tempat-wisata" data-name="Tempat Wisata" onclick="selectCategory(this)">
+          <div class="cat-thumb-wrap" style="background: #3bc9db;">
+            <img src="static/images/tempat-wisata/pexels-arda-kaykisiz-672105204-37170492.jpg" alt="Tempat Wisata">
+            <span class="cat-count-badge">22</span>
+          </div>
+          <div class="cat-name">🗼 Tempat Wisata</div>
+        </div>
+
+        <div class="cat-card" data-slug="mainan" data-name="Mainan" onclick="selectCategory(this)">
+          <div class="cat-thumb-wrap" style="background: #f06595;">
+            <img src="static/images/mainan/pexels-boom-12585854.jpg" alt="Mainan">
+            <span class="cat-count-badge">12</span>
+          </div>
+          <div class="cat-name">🧸 Mainan</div>
+        </div>
+
+        <div class="cat-card" data-slug="tokoh-animasi" data-name="Tokoh Animasi" onclick="selectCategory(this)">
+          <div class="cat-thumb-wrap" style="background: #9775fa;">
+            <img src="static/images/tokoh-animasi/2cb3e299f4e2ddfa92277b56a03c2356.jpg" alt="Tokoh Animasi">
+            <span class="cat-count-badge">14</span>
+          </div>
+          <div class="cat-name">🦸 Tokoh Animasi</div>
+        </div>
+
+        <div class="cat-card" data-slug="pahlawan-indonesia" data-name="Pahlawan RI" onclick="selectCategory(this)">
+          <div class="cat-thumb-wrap" style="background: #ff8787;">
+            <img src="static/images/pahlawan-indonesia/06825a02-3f0d-40de-a0a9-7756b13df6e0.jpg" alt="Pahlawan RI">
+            <span class="cat-count-badge">25</span>
+          </div>
+          <div class="cat-name">🇮🇩 Pahlawan RI</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Area Kontrol & Papan Puzzle -->
+    <section class="game-section">
+      <div class="controls">
+        <select id="imageSelect" onchange="initPuzzle()"></select>
+
+        <select id="difficulty" onchange="initPuzzle()">
+          <option value="3">⭐ Easy (3 x 3)</option>
+          <option value="4" selected>⭐⭐ Mid (4 x 4)</option>
+          <option value="5">⭐⭐⭐ Hard (5 x 5)</option>
+        </select>
+
+        <button class="btn-game btn-shuffle" onclick="initPuzzle()">🔄 Acak Ulang</button>
+
+        <div class="stats-group">
+          <div class="timer-pill">⏱️ <span id="timerDisplay">00:00</span></div>
+          <div class="best-pill" title="Rekor Tercepat Tingkat Ini">🏆 <span id="bestDisplay">--:--</span></div>
+          <div class="progress-pill">⭐ <span id="placedCount">0</span> / <span id="totalCount">0</span></div>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper">
+        <button class="stage-arrow left" title="Gambar Sebelumnya" onclick="prevImage()">◀</button>
+        <button class="stage-arrow right" title="Gambar Berikutnya" onclick="nextImage()">▶</button>
+
+        <canvas id="puzzleCanvas" width="1060" height="560"></canvas>
+
+        <div id="win-overlay">
+          <h2>🎉 HOREEE! MENANG! 🎉</h2>
+          <div class="win-edu-card">
+            <div class="win-edu-title" id="winEduTitle">Kategori Puzzle</div>
+            <div class="win-edu-fact" id="winEduFact">Hebat! Kamu berhasil menyusun gambar dengan teliti!</div>
+          </div>
+          <div class="win-time-box" id="winTimeSummary">⏱️ Waktu: 00:00</div><br>
+          <button class="btn-game btn-next" onclick="nextImage()">➡️ Main Gambar Berikutnya</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- MODAL PASSWORD ADMIN -->
+<div id="admin-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:9998; align-items:center; justify-content:center;">
+  <div style="background:#fffdf5; border:5px solid #222; border-radius:24px; padding:24px 28px; width:340px; max-width:90%; text-align:center; box-shadow:0 10px 0 #222;">
+    <h3 style="font-family:'Fredoka One',Tahoma,sans-serif; font-size:24px; margin:0 0 8px 0; color:#6c5ce7;">🔒 Area Khusus Guru</h3>
+    <p style="font-size:13.5px; font-weight:800; color:#555; margin:0 0 14px 0;">Masukkan password untuk mengelola gambar:</p>
+    <input type="password" id="adminPwdInput" placeholder="••••••••" onkeydown="if(event.key==='Enter') submitAdminPwd()"
+           style="width:100%; padding:10px 12px; font-size:16px; font-weight:800; border:3px solid #222; border-radius:12px; text-align:center; margin-bottom:8px; outline:none;">
+    <div id="adminPwdError" style="color:#ff4757; font-size:13px; font-weight:800; min-height:18px; margin-bottom:10px;"></div>
+    <div style="display:flex; gap:10px; justify-content:center;">
+      <button type="button" onclick="closeAdminModal()" style="flex:1; padding:8px; font-family:'Nunito',Tahoma; font-weight:800; background:#ced4da; color:#222; border:3px solid #222; border-radius:12px; cursor:pointer; box-shadow:0 3px 0 #222;">Batal</button>
+      <button type="button" onclick="submitAdminPwd()" style="flex:1; padding:8px; font-family:'Nunito',Tahoma; font-weight:800; background:#2ed573; color:#fff; border:3px solid #222; border-radius:12px; cursor:pointer; box-shadow:0 3px 0 #222;">Masuk</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STATIC_IMAGES = {"hewan-lucu": ["static/images/hewan-lucu/pexels-antony-z-2155402014-33715739.jpg", "static/images/hewan-lucu/pexels-davidohboy-36129985.jpg", "static/images/hewan-lucu/pexels-jiri-mikolas-4887717.jpg", "static/images/hewan-lucu/pexels-jiri-mikolas-9795647.jpg", "static/images/hewan-lucu/pexels-maiara-antunes-2162445695-38253247.jpg", "static/images/hewan-lucu/pexels-molnartamasphotography-21935232.jpg", "static/images/hewan-lucu/pexels-noursakina-37785530.jpg", "static/images/hewan-lucu/pexels-parviz-hajizada-688154920-29452929.jpg", "static/images/hewan-lucu/pexels-pet-foto-644780685-17753987.jpg", "static/images/hewan-lucu/pexels-valentin-2150793390-31702492.jpg"], "transportasi": ["static/images/transportasi/pexels-ashlyn-decorges-2160142324-39627577.jpg", "static/images/transportasi/pexels-audrius-strikaitis-31613974-12950523.jpg", "static/images/transportasi/pexels-carstudio-33929499.jpg", "static/images/transportasi/pexels-detrasdelfotografo-31821959.jpg", "static/images/transportasi/pexels-efebeydersiniz-38363595.jpg", "static/images/transportasi/pexels-efebeydersiniz-38363602.jpg", "static/images/transportasi/pexels-elvin-muradzade-1879795-35044850.jpg", "static/images/transportasi/pexels-framesnfuel-1008739001-30794231.jpg", "static/images/transportasi/pexels-jakobandersson-31311619.jpg", "static/images/transportasi/pexels-kimmo-vainio-314143536-38630136.jpg", "static/images/transportasi/pexels-markus-winkler-1430818-13688383.jpg", "static/images/transportasi/pexels-martijn-stoof-2150654344-39398194.jpg", "static/images/transportasi/pexels-mikebird-20475072.jpg", "static/images/transportasi/pexels-nick-575430581-16957336.jpg", "static/images/transportasi/pexels-quentin-martinez-2147503099-30889575.jpg", "static/images/transportasi/pexels-radu-daniel-mrd-1938968-33806549.jpg", "static/images/transportasi/pexels-roman-odintsov-12725428.jpg", "static/images/transportasi/pexels-senansperspective-37307000.jpg", "static/images/transportasi/pexels-thejourneyofframes-27246461.jpg", "static/images/transportasi/pexels-thomas-petit-roche-1291158-2517931.jpg", "static/images/transportasi/pexels-volkan-gunes-1085239176-27057390.jpg"], "olahraga": ["static/images/olahraga/pexels-alparslan-uzun-606841680-18521752.jpg", "static/images/olahraga/pexels-anntarazevich-6370119.jpg", "static/images/olahraga/pexels-chipi1189-36681497.jpg", "static/images/olahraga/pexels-chipi1189-36718728.jpg", "static/images/olahraga/pexels-enio-engenheiro-660533020-36760802.jpg", "static/images/olahraga/pexels-kastograph-601314188-17199829.jpg", "static/images/olahraga/pexels-mjrahnama-33508536.jpg", "static/images/olahraga/pexels-murod-lens-1082996343-31210686.jpg", "static/images/olahraga/pexels-sergey-platonov-114873806-10355224.jpg", "static/images/olahraga/pexels-shvetsa-6250973.jpg", "static/images/olahraga/pexels-simphotography-15877157.jpg", "static/images/olahraga/pexels-styves-exantus-7162424-10059122.jpg"], "masakan-dunia": ["static/images/masakan-dunia/pexels-97162002-9275194.jpg", "static/images/masakan-dunia/pexels-aperture-photography-2919538-28445830.jpg", "static/images/masakan-dunia/pexels-biravencrow-33327466.jpg", "static/images/masakan-dunia/pexels-calebemirandafotografia-108370.jpg", "static/images/masakan-dunia/pexels-capturingbybilal-38448929.jpg", "static/images/masakan-dunia/pexels-conojeghuo-104884.jpg", "static/images/masakan-dunia/pexels-dadanr-18174740.jpg", "static/images/masakan-dunia/pexels-enesfilm-8713090.jpg", "static/images/masakan-dunia/pexels-enesfilm-8713094.jpg", "static/images/masakan-dunia/pexels-keaven-12209739.jpg", "static/images/masakan-dunia/pexels-kh-ali-li-7658474.jpg", "static/images/masakan-dunia/pexels-kunal-lakhotia-781256899-36576773.jpg", "static/images/masakan-dunia/pexels-max-parada-2653378-37696164.jpg", "static/images/masakan-dunia/pexels-rayhan-ahmed-2156107199-41249731.jpg", "static/images/masakan-dunia/pexels-ryan-carignan-2159671652-36219649.jpg", "static/images/masakan-dunia/pexels-shanu-azhikode-531962-32623663.jpg", "static/images/masakan-dunia/pexels-sie7e-28386541.jpg", "static/images/masakan-dunia/pexels-solaticace-29978153.jpg", "static/images/masakan-dunia/pexels-tamanna-rumee-52377920-7986351.jpg", "static/images/masakan-dunia/pexels-tamanna-rumee-52377920-7986358.jpg", "static/images/masakan-dunia/pexels-tamanna-rumee-52377920-7986360.jpg", "static/images/masakan-dunia/pexels-teejay-1362534.jpg", "static/images/masakan-dunia/pexels-valeriya-14608732.jpg", "static/images/masakan-dunia/pexels-valeriya-1683546.jpg", "static/images/masakan-dunia/pexels-vanessa-loring-5966434.jpg", "static/images/masakan-dunia/pexels-zeynurmel-812598326-40756265.jpg"], "tempat-wisata": ["static/images/tempat-wisata/pexels-arda-kaykisiz-672105204-37170492.jpg", "static/images/tempat-wisata/pexels-asr-lightpainting-2159234080-36079480.jpg", "static/images/tempat-wisata/pexels-babar-rehman-2147844641-35909649.jpg", "static/images/tempat-wisata/pexels-charldurand-6476719.jpg", "static/images/tempat-wisata/pexels-charldurand-6476729.jpg", "static/images/tempat-wisata/pexels-cheng-9280137-19743524.jpg", "static/images/tempat-wisata/pexels-ebrar-photography-2148748546-30298145.jpg", "static/images/tempat-wisata/pexels-faheem-ahamad-422934800-40248688.jpg", "static/images/tempat-wisata/pexels-fatih-turan-63325184-35564285.jpg", "static/images/tempat-wisata/pexels-javaistan-18566202.jpg", "static/images/tempat-wisata/pexels-juanpcoronel-9328207.jpg", "static/images/tempat-wisata/pexels-lovesa-chang-249164204-29322793.jpg", "static/images/tempat-wisata/pexels-m1ddl3-m7n-288920932-13311030.jpg", "static/images/tempat-wisata/pexels-manav-patel-814886-16283631.jpg", "static/images/tempat-wisata/pexels-mh92-5537711.jpg", "static/images/tempat-wisata/pexels-paulino-acosta-santana-1035706821-31268047.jpg", "static/images/tempat-wisata/pexels-pixabay-210186.jpg", "static/images/tempat-wisata/pexels-resul-muslu-1241786177-32392390.jpg", "static/images/tempat-wisata/pexels-sagar-tiwari-988598841-30990961.jpg", "static/images/tempat-wisata/pexels-shahcian-34844859.jpg", "static/images/tempat-wisata/pexels-timothy7777777-35455687.jpg", "static/images/tempat-wisata/pexels-vali741-4118028.jpg"], "mainan": ["static/images/mainan/pexels-boom-12585854.jpg", "static/images/mainan/pexels-cottonbro-3661350.jpg", "static/images/mainan/pexels-freestockpro-12932348.jpg", "static/images/mainan/pexels-gustavo-fring-8770575.jpg", "static/images/mainan/pexels-kseniachernaya-8535188.jpg", "static/images/mainan/pexels-lee-hanson-2161337044-38695466.jpg", "static/images/mainan/pexels-markusspiske-1971084.jpg", "static/images/mainan/pexels-polesietoys-4488190.jpg", "static/images/mainan/pexels-polesietoys-4491664.jpg", "static/images/mainan/pexels-polesietoys-4491702.jpg", "static/images/mainan/pexels-riki-risnandar-2265311-3993855.jpg", "static/images/mainan/pexels-valentin-ivantsov-2154772556-38914365.jpg"], "tokoh-animasi": ["static/images/tokoh-animasi/2cb3e299f4e2ddfa92277b56a03c2356.jpg", "static/images/tokoh-animasi/2d2ufszzpneh1.png", "static/images/tokoh-animasi/360_F_1231249961_oo7LoLuVLve80Iqxm5aX6L2JPxgrKEmr.jpg", "static/images/tokoh-animasi/3d-cartoon-character_23-2151021986.jpg", "static/images/tokoh-animasi/7ca18b20-f517-11f0-b385-5f48925de19a.jpg", "static/images/tokoh-animasi/banner.png", "static/images/tokoh-animasi/c424cc76f26ce2eab18898b8a92917ec.jpg", "static/images/tokoh-animasi/cute-cartoon-of-a-baby-bee-for-illustrations-for-children-ai-generated-photo.jpg", "static/images/tokoh-animasi/dogman-2025-movie-2560x1600-21440.jpg", "static/images/tokoh-animasi/istockphoto-505382238-612x612.jpg", "static/images/tokoh-animasi/pngtree-3d-animation-movie-chicken-image_2180954.png", "static/images/tokoh-animasi/pngtree-kids-the-movie-with-many-cartoon-characters-picture-image_2695788.jpg", "static/images/tokoh-animasi/portrait-of-pet-cute-and-funny-pet-pet-posing-looking-at-camera-sitting-on-the-floor-love-and-care-concept-selective-focus-generative-ai-illustration-free-photo.jpg", "static/images/tokoh-animasi/skynews-super-mario-chris-pratt_6102483.jpg"], "pahlawan-indonesia": ["static/images/pahlawan-indonesia/06825a02-3f0d-40de-a0a9-7756b13df6e0.jpg", "static/images/pahlawan-indonesia/0a60ab43-09f9-4657-a815-b4772f8d4536.jpg", "static/images/pahlawan-indonesia/20220418_-_Presiden_RI_Dipercaya_Menjadi_Anggota_Champions_Group_PBB.jpeg", "static/images/pahlawan-indonesia/5205f06de21a05b1b3caccd865238238.jpg", "static/images/pahlawan-indonesia/774310e8198c66ec4f1456b97a3df2e3.jpg", "static/images/pahlawan-indonesia/85fef0b7502a0ec12627dbdaae11ff58.jpg", "static/images/pahlawan-indonesia/91d63a36-c1f9-4923-b43b-acfd75aef237.png", "static/images/pahlawan-indonesia/K.H._Abdurrahman_Wahid_with_presidental_decorations_1999.jpg", "static/images/pahlawan-indonesia/Mohammad-Hatta-1024x1248.jpg", "static/images/pahlawan-indonesia/Picsart_24-08-10_10-45-13-009.jpg", "static/images/pahlawan-indonesia/President_Prabowo_Subianto_in_2024_with_decorations.jpg", "static/images/pahlawan-indonesia/Sukarno_Sang_Saka_Melanglang_Djagad_p12.jpg", "static/images/pahlawan-indonesia/WAGE-RUDOLF-SUPRATMAN-e1747047329696.jpg", "static/images/pahlawan-indonesia/a41a2917-d4e1-4ad1-a1c9-6f29dd0259f7.png", "static/images/pahlawan-indonesia/ae754e6cfc2b103223af6e01f21b204d.jpg", "static/images/pahlawan-indonesia/c2c5dea9998421406a9d074d57953373.jpg", "static/images/pahlawan-indonesia/e182017acec7cba24c441370920bbe6b.jpg", "static/images/pahlawan-indonesia/f9952433618eee68f3fbd780282130f1.jpg", "static/images/pahlawan-indonesia/image-1.png", "static/images/pahlawan-indonesia/image_750x_5d79a9e64c771.jpg", "static/images/pahlawan-indonesia/lt6912bcb7637d9.jpg", "static/images/pahlawan-indonesia/malahayati-gtr.jpg", "static/images/pahlawan-indonesia/perempuan.jpg", "static/images/pahlawan-indonesia/soeharto-as-president-of-indonesia-73651a-1024.jpg", "static/images/pahlawan-indonesia/sutan-sjahrir-pahlawan-nasional-kelahiran-sumatera-barat-ditjen-k2krs-kemsos.jpeg"]};
+const canvas = document.getElementById('puzzleCanvas');
+const ctx = canvas.getContext('2d');
+
+let currentCategorySlug = '';
+let currentCategoryName = '';
+let gridSize = 4;
+let img = new Image();
+let pieces = [];
+let confetti = [];
+let sparkles = [];
+let draggingPiece = null;
+let dragOffsetX = 0;
+let dragOffsetY = 0;
+let soundEnabled = true;
+let animFrameId = null;
+
+// Timer & Progres LocalStorage
+let elapsedSeconds = 0;
+let timerInterval = null;
+let timerStarted = false;
+let gameCompleted = false;
+
+const boardX = 32;
+const boardY = 30;
+const boardSize = 500;
+
+const EDU_FACTS = {
+  'hewan-lucu': 'Tahukah kamu? Menyayangi hewan melatih rasa peduli dan kasih sayang terhadap makhluk hidup!',
+  'transportasi': 'Alat transportasi darat, laut, dan udara membantu manusia bepergian ke tempat jauh dengan cepat!',
+  'olahraga': 'Rajin berolahraga membuat tubuh tetap bugar, kuat, dan pikiran makin semangat belajar!',
+  'masakan-dunia': 'Setiap negara memiliki makanan khas dengan rempah dan cita rasa yang unik dan lezat!',
+  'tempat-wisata': 'Dunia memiliki banyak bangunan bersejarah dan pemandangan alam indah yang wajib kita jaga!',
+  'mainan': 'Bermain puzzle melatih ketelitian mata, kesabaran, dan daya ingat otak kanan & kiri!',
+  'tokoh-animasi': 'Tokoh animasi dibuat dari rangkaian gambar kreatif yang digerakkan hingga tampak hidup!',
+  'pahlawan-indonesia': 'Para pahlawan berjuang demi kemerdekaan Indonesia. Mari teruskan semangatnya dengan rajin belajar!'
+};
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(freq, type, duration, delay = 0) {
+  if (!soundEnabled) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+  gain.gain.setValueAtTime(0.15, audioCtx.currentTime + delay);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(audioCtx.currentTime + delay);
+  osc.stop(audioCtx.currentTime + delay + duration);
+}
+
+function playPickupSound() { playTone(440, 'sine', 0.08); }
+function playSnapSound() {
+  playTone(587.33, 'triangle', 0.12, 0);
+  playTone(880, 'triangle', 0.18, 0.07);
+}
+function playWinFanfare() {
+  const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+  notes.forEach((n, i) => playTone(n, 'triangle', 0.22, i * 0.12));
+}
+
+function startGameFromWelcome() {
+  playWinFanfare();
+  const ws = document.getElementById('welcome-screen');
+  ws.classList.add('hide');
+  setTimeout(() => { ws.style.display = 'none'; }, 460);
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('soundToggle').innerText = soundEnabled ? '🔊 Suara: ON' : '🔇 Suara: OFF';
+}
+
+function toggleFullScreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen();
+  }
+}
+
+// Format Waktu MM:SS
+function formatTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  elapsedSeconds = 0;
+  timerStarted = false;
+  gameCompleted = false;
+  document.getElementById('timerDisplay').innerText = '00:00';
+}
+
+function startTimerIfNeeded() {
+  if (timerStarted || gameCompleted) return;
+  timerStarted = true;
+  timerInterval = setInterval(() => {
+    if (!gameCompleted) {
+      elapsedSeconds++;
+      document.getElementById('timerDisplay').innerText = formatTime(elapsedSeconds);
+    }
+  }, 1000);
+}
+
+// Penyimpanan Lencana Selesai & Rekor di LocalStorage
+function getCompletedMap() {
+  try { return JSON.parse(localStorage.getItem('funzel_completed') || '{}'); }
+  catch (e) { return {}; }
+}
+function markImageCompleted(url) {
+  const map = getCompletedMap();
+  map[url] = true;
+  localStorage.setItem('funzel_completed', JSON.stringify(map));
+  refreshDropdownLabels();
+}
+
+function getBestTimeKey() {
+  return `funzel_best_${currentCategorySlug}_${gridSize}`;
+}
+function updateBestTimeDisplay() {
+  const best = localStorage.getItem(getBestTimeKey());
+  document.getElementById('bestDisplay').innerText = best ? formatTime(parseInt(best)) : '--:--';
+}
+function checkAndSaveBestTime(sec) {
+  const key = getBestTimeKey();
+  const prev = localStorage.getItem(key);
+  if (!prev || sec < parseInt(prev)) {
+    localStorage.setItem(key, String(sec));
+    updateBestTimeDisplay();
+    return true;
+  }
+  return false;
+}
+
+function refreshDropdownLabels() {
+  const imgSelect = document.getElementById('imageSelect');
+  const completedMap = getCompletedMap();
+  Array.from(imgSelect.options).forEach((opt, idx) => {
+    const done = completedMap[opt.value];
+    opt.text = done ? `✅ Gambar ${idx + 1}` : `🖼️ Gambar ${idx + 1}`;
+  });
+}
+
+function generateFallbackDataURL(text) {
+  const c = document.createElement('canvas');
+  c.width = 500; c.height = 500;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 500, 500);
+  g.addColorStop(0, '#ff9a9e');
+  g.addColorStop(1, '#fecfef');
+  x.fillStyle = g;
+  x.fillRect(0, 0, 500, 500);
+  x.fillStyle = '#fff';
+  x.font = 'bold 28px Tahoma';
+  x.textAlign = 'center';
+  x.fillText(text, 250, 250);
+  return c.toDataURL();
+}
+
+function selectCategory(cardEl) {
+  document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('active'));
+  cardEl.classList.add('active');
+  playTone(520, 'sine', 0.07);
+
+  currentCategorySlug = cardEl.getAttribute('data-slug');
+  currentCategoryName = cardEl.getAttribute('data-name');
+  loadCategoryImages(currentCategorySlug, currentCategoryName);
+}
+
+async function loadCategoryImages(catSlug, catName) {
+  const imgSelect = document.getElementById('imageSelect');
+  imgSelect.innerHTML = '';
+
+  const images = STATIC_IMAGES[catSlug] || [];
+  const completedMap = getCompletedMap();
+
+  if (images.length === 0) {
+    const opt = document.createElement('option');
+    opt.value = generateFallbackDataURL(catName);
+    opt.text = '🖼️ Gambar 1';
+    imgSelect.appendChild(opt);
+  } else {
+    images.forEach((url, index) => {
+      const opt = document.createElement('option');
+      opt.value = url;
+      opt.text = completedMap[url] ? `✅ Gambar ${index + 1}` : `🖼️ Gambar ${index + 1}`;
+      imgSelect.appendChild(opt);
+    });
+  }
+  initPuzzle();
+}
+
+function prevImage() {
+  const imgSelect = document.getElementById('imageSelect');
+  if (imgSelect.options.length > 1) {
+    imgSelect.selectedIndex = (imgSelect.selectedIndex - 1 + imgSelect.options.length) % imgSelect.options.length;
+    playTone(480, 'sine', 0.07);
+    initPuzzle();
+  }
+}
+
+function nextImage() {
+  const imgSelect = document.getElementById('imageSelect');
+  if (imgSelect.options.length > 1) {
+    imgSelect.selectedIndex = (imgSelect.selectedIndex + 1) % imgSelect.options.length;
+    playTone(560, 'sine', 0.07);
+    initPuzzle();
+  }
+}
+
+function initPuzzle() {
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  confetti = [];
+  sparkles = [];
+  gridSize = parseInt(document.getElementById('difficulty').value);
+  updateBestTimeDisplay();
+  document.getElementById('win-overlay').style.display = 'none';
+
+  img = new Image();
+  img.onload = () => {
+    buildPieces();
+    resetTimer();
+    draw();
+  };
+  img.src = document.getElementById('imageSelect').value;
+}
+
+function buildPieces() {
+  pieces = [];
+  const pSize = boardSize / gridSize;
+
+  const hTabs = Array.from({ length: gridSize }, () => Array(gridSize - 1).fill(0));
+  const vTabs = Array.from({ length: gridSize - 1 }, () => Array(gridSize).fill(0));
+
+  for (let r = 0; r < gridSize; r++) {
+    for (let c = 0; c < gridSize - 1; c++) {
+      hTabs[r][c] = Math.random() > 0.5 ? 1 : -1;
+    }
+  }
+  for (let r = 0; r < gridSize - 1; r++) {
+    for (let c = 0; c < gridSize; c++) {
+      vTabs[r][c] = Math.random() > 0.5 ? 1 : -1;
+    }
+  }
+
+  for (let r = 0; r < gridSize; r++) {
+    for (let c = 0; c < gridSize; c++) {
+      const top = r === 0 ? 0 : -vTabs[r - 1][c];
+      const bottom = r === gridSize - 1 ? 0 : vTabs[r][c];
+      const left = c === 0 ? 0 : -hTabs[r][c - 1];
+      const right = c === gridSize - 1 ? 0 : hTabs[r][c];
+
+      const randX = 560 + Math.random() * (canvas.width - 560 - pSize - 25);
+      const randY = 35 + Math.random() * (canvas.height - pSize - 60);
+
+      pieces.push({
+        row: r,
+        col: c,
+        targetX: boardX + c * pSize,
+        targetY: boardY + r * pSize,
+        x: randX,
+        y: randY,
+        size: pSize,
+        top, right, bottom, left,
+        placed: false
+      });
+    }
+  }
+  pieces.sort(() => Math.random() - 0.5);
+  updateStats();
+}
+
+function tracePiecePath(ctx, x, y, size, top, right, bottom, left) {
+  const tab = size * 0.22;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+
+  if (top === 0) {
+    ctx.lineTo(x + size, y);
+  } else {
+    ctx.lineTo(x + size * 0.35, y);
+    ctx.bezierCurveTo(x + size * 0.35, y - tab * top, x + size * 0.65, y - tab * top, x + size * 0.65, y);
+    ctx.lineTo(x + size, y);
+  }
+
+  if (right === 0) {
+    ctx.lineTo(x + size, y + size);
+  } else {
+    ctx.lineTo(x + size, y + size * 0.35);
+    ctx.bezierCurveTo(x + size + tab * right, y + size * 0.35, x + size + tab * right, y + size * 0.65, x + size, y + size * 0.65);
+    ctx.lineTo(x + size, y + size);
+  }
+
+  if (bottom === 0) {
+    ctx.lineTo(x, y + size);
+  } else {
+    ctx.lineTo(x + size * 0.65, y + size);
+    ctx.bezierCurveTo(x + size * 0.65, y + size + tab * bottom, x + size * 0.35, y + size + tab * bottom, x + size * 0.35, y + size);
+    ctx.lineTo(x, y + size);
+  }
+
+  if (left === 0) {
+    ctx.lineTo(x, y);
+  } else {
+    ctx.lineTo(x, y + size * 0.65);
+    ctx.bezierCurveTo(x - tab * left, y + size * 0.65, x - tab * left, y + size * 0.35, x, y + size * 0.35);
+    ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+}
+
+// Efek Percikan Bintang saat Kepingan Menempel
+function spawnSnapSparkles(cx, cy) {
+  const colors = ['#ffd43b', '#ff922b', '#51cf66', '#339af0', '#ff6b6b'];
+  for (let i = 0; i < 18; i++) {
+    const angle = (Math.PI * 2 * i) / 18 + Math.random() * 0.3;
+    const speed = 2.5 + Math.random() * 4;
+    sparkles.push({
+      x: cx,
+      y: cy,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      radius: 4 + Math.random() * 4,
+      alpha: 1,
+      color: colors[i % colors.length]
+    });
+  }
+  if (!gameCompleted) animateSparkles();
+}
+
+function animateSparkles() {
+  if (sparkles.length === 0) return;
+  sparkles.forEach(s => {
+    s.x += s.vx;
+    s.y += s.vy;
+    s.alpha -= 0.04;
+    s.radius *= 0.96;
+  });
+  sparkles = sparkles.filter(s => s.alpha > 0);
+  draw();
+  if (sparkles.length > 0 && !gameCompleted) {
+    requestAnimationFrame(animateSparkles);
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.save();
+  ctx.fillStyle = '#d35400';
+  ctx.beginPath();
+  ctx.roundRect(boardX - 16, boardY - 16, boardSize + 32, boardSize + 32, 16);
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#222';
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffe8cc';
+  ctx.fillRect(boardX, boardY, boardSize, boardSize);
+  ctx.restore();
+
+  ctx.strokeStyle = 'rgba(139, 69, 19, 0.32)';
+  ctx.lineWidth = 1.6;
+  pieces.forEach(p => {
+    tracePiecePath(ctx, p.targetX, p.targetY, p.size, p.top, p.right, p.bottom, p.left);
+    ctx.stroke();
+  });
+
+  if (pieces.some(p => !p.placed)) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.08)';
+    ctx.font = 'bold 20px Nunito, Tahoma';
+    ctx.textAlign = 'center';
+    ctx.fillText('✨ AREA KEPINGAN PUZZLE ✨', 800, 26);
+    ctx.restore();
+  }
+
+  pieces.filter(p => p.placed).forEach(drawPiece);
+  pieces.filter(p => !p.placed).forEach(drawPiece);
+
+  // Gambar Percikan Bintang Snap
+  sparkles.forEach(s => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, s.alpha);
+    ctx.fillStyle = s.color;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // Gambar Konfeti Menang
+  confetti.forEach(c => {
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.rot);
+    ctx.fillStyle = c.color;
+    ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+    ctx.restore();
+  });
+}
+
+function drawPiece(p) {
+  const isDragging = (p === draggingPiece);
+  ctx.save();
+  if (isDragging) {
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetX = 4;
+    ctx.shadowOffsetY = 6;
+  }
+  tracePiecePath(ctx, p.x, p.y, p.size, p.top, p.right, p.bottom, p.left);
+  ctx.clip();
+
+  const imgX = p.x - p.col * p.size;
+  const imgY = p.y - p.row * p.size;
+  ctx.drawImage(img, imgX, imgY, boardSize, boardSize);
+  ctx.restore();
+
+  ctx.save();
+  tracePiecePath(ctx, p.x, p.y, p.size, p.top, p.right, p.bottom, p.left);
+  ctx.strokeStyle = p.placed ? 'rgba(0,0,0,0.35)' : (isDragging ? '#ff9f1c' : '#222');
+  ctx.lineWidth = p.placed ? 1.2 : (isDragging ? 3.5 : 2.2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function getCanvasCoords(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  return {
+    x: (clientX - rect.left) * scaleX,
+    y: (clientY - rect.top) * scaleY
+  };
+}
+
+function handlePointerDown(clientX, clientY) {
+  const pos = getCanvasCoords(clientX, clientY);
+  for (let i = pieces.length - 1; i >= 0; i--) {
+    const p = pieces[i];
+    if (p.placed) continue;
+    tracePiecePath(ctx, p.x, p.y, p.size, p.top, p.right, p.bottom, p.left);
+    if (ctx.isPointInPath(pos.x, pos.y)) {
+      draggingPiece = p;
+      dragOffsetX = pos.x - p.x;
+      dragOffsetY = pos.y - p.y;
+      pieces.splice(i, 1);
+      pieces.push(p);
+      playPickupSound();
+      draw();
+      break;
+    }
+  }
+}
+
+function handlePointerMove(clientX, clientY) {
+  if (!draggingPiece) return;
+  startTimerIfNeeded();
+  const pos = getCanvasCoords(clientX, clientY);
+  draggingPiece.x = pos.x - dragOffsetX;
+  draggingPiece.y = pos.y - dragOffsetY;
+  draw();
+}
+
+function handlePointerUp() {
+  if (!draggingPiece) return;
+  const dist = Math.hypot(draggingPiece.x - draggingPiece.targetX, draggingPiece.y - draggingPiece.targetY);
+  if (dist < 35) {
+    draggingPiece.x = draggingPiece.targetX;
+    draggingPiece.y = draggingPiece.targetY;
+    draggingPiece.placed = true;
+    playSnapSound();
+    spawnSnapSparkles(draggingPiece.x + draggingPiece.size / 2, draggingPiece.y + draggingPiece.size / 2);
+    updateStats();
+  }
+  draggingPiece = null;
+  draw();
+}
+
+// Event Mouse Desktop
+canvas.addEventListener('mousedown', (e) => handlePointerDown(e.clientX, e.clientY));
+canvas.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+canvas.addEventListener('mouseup', handlePointerUp);
+
+// Event Touchscreen (Windows 7 Touch / Tablet / Smartboard)
+canvas.addEventListener('touchstart', (e) => {
+  if (e.touches.length > 0) {
+    e.preventDefault();
+    handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchmove', (e) => {
+  if (e.touches.length > 0) {
+    e.preventDefault();
+    handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchend', (e) => {
+  e.preventDefault();
+  handlePointerUp();
+});
+
+function launchConfetti() {
+  const colors = ['#ff4757', '#ffa502', '#2ed573', '#1e90ff', '#ff6b81', '#eccc68'];
+  confetti = Array.from({ length: 90 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * -canvas.height,
+    w: 8 + Math.random() * 8,
+    h: 5 + Math.random() * 6,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    vy: 2 + Math.random() * 3.5,
+    vx: -1.5 + Math.random() * 3,
+    rot: Math.random() * Math.PI * 2,
+    vrot: -0.1 + Math.random() * 0.2
+  }));
+
+  function animateConfetti() {
+    confetti.forEach(c => {
+      c.y += c.vy;
+      c.x += c.vx;
+      c.rot += c.vrot;
+      if (c.y > canvas.height) c.y = -10;
+    });
+    draw();
+    animFrameId = requestAnimationFrame(animateConfetti);
+  }
+  animateConfetti();
+}
+
+function getFriendlyImageLabel(url) {
+  if (!url || url.startsWith('data:')) return currentCategoryName;
+  const raw = decodeURIComponent(url.split('/').pop().replace(/\.[^/.]+$/, ''));
+  // Jika nama file deskriptif (bukan sekadar kode acak/pexels), tampilkan rapi
+  if (/^(pexels|image|img|picsart|\d+|^[a-f0-9]{10,})/i.test(raw)) {
+    const idx = document.getElementById('imageSelect').selectedIndex + 1;
+    return `${currentCategoryName} #${idx}`;
+  }
+  return raw.replace(/[-_]+/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+}
+
+function updateStats() {
+  const placed = pieces.filter(p => p.placed).length;
+  document.getElementById('placedCount').innerText = placed;
+  document.getElementById('totalCount').innerText = pieces.length;
+
+  if (pieces.length > 0 && placed === pieces.length && !gameCompleted) {
+    gameCompleted = true;
+    clearInterval(timerInterval);
+
+    const currentUrl = document.getElementById('imageSelect').value;
+    markImageCompleted(currentUrl);
+    const isNewRecord = checkAndSaveBestTime(elapsedSeconds);
+
+    document.getElementById('winEduTitle').innerText = `🌟 ${getFriendlyImageLabel(currentUrl)}`;
+    document.getElementById('winEduFact').innerText = EDU_FACTS[currentCategorySlug] || 'Hebat! Semua kepingan berhasil tersusun!';
+    document.getElementById('winTimeSummary').innerHTML =
+      `⏱️ Waktu: ${formatTime(elapsedSeconds)}` + (isNewRecord ? `<span class="new-record-badge">🏆 REKOR BARU!</span>` : '');
+
+    playWinFanfare();
+    launchConfetti();
+    setTimeout(() => {
+      document.getElementById('win-overlay').style.display = 'block';
+    }, 350);
+  }
+}
+
+// Modal Admin Password
+function openAdminModal() {
+  const modal = document.getElementById('admin-modal');
+  const input = document.getElementById('adminPwdInput');
+  document.getElementById('adminPwdError').innerText = '';
+  input.value = '';
+  modal.style.display = 'flex';
+  setTimeout(() => input.focus(), 50);
+}
+function closeAdminModal() {
+  document.getElementById('admin-modal').style.display = 'none';
+}
+async function submitAdminPwd() {
+  const pwd = document.getElementById('adminPwdInput').value;
+  const errEl = document.getElementById('adminPwdError');
+  const res = await fetch('/admin/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: pwd })
+  });
+  if (res.ok) {
+    window.location.href = '/admin';
+  } else {
+    errEl.innerText = '❌ Password salah!';
+    document.getElementById('adminPwdInput').value = '';
+    document.getElementById('adminPwdInput').focus();
+  }
+}
+
+window.onload = () => {
+  const firstCard = document.querySelector('.cat-card');
+  if (firstCard) selectCategory(firstCard);
+};
+</script>
+</body>
+</html>
