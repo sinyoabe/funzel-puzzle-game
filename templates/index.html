@@ -874,6 +874,7 @@
       <button class="wood-tool-btn" onclick="resetCurrentColoring()" title="Hapus Semua Warna">🧽 Ulangi</button>
       <button class="wood-tool-btn active-mode" id="modeFillBtn" onclick="setColorTool('fill')">🪣 Isi Warna</button>
       <button class="wood-tool-btn" id="modeBrushBtn" onclick="setColorTool('brush')">🖌️ Kuas</button>
+      <button class="wood-tool-btn" style="grid-column: span 2; background:#74b9ff;" onclick="openAdminFromColoring()">📤 Upload Gambar Mewarnai</button>
     </div>
 
     <div class="palette-title">🎨 Pilih Warna (28 Warna)</div>
@@ -1547,63 +1548,99 @@ function setColorTool(mode) {
   playTone(500, 'sine', 0.06);
 }
 
-// Kurasi cerdas: Pilih kategori paling ramah anak untuk diwarnai (ilustrasi & objek jelas)
+// Muat gambar khusus mewarnai dari database khusus (/api/coloring-images atau STATIC_COLORING_IMAGES)
+function generateDefaultFrogSketch() {
+  const c = document.createElement('canvas');
+  c.width = 760; c.height = 540;
+  const x = c.getContext('2d');
+  x.fillStyle = '#ffffff';
+  x.fillRect(0, 0, 760, 540);
+  x.strokeStyle = '#111111';
+  x.lineWidth = 4;
+  x.lineCap = 'round';
+  x.lineJoin = 'round';
+
+  // Daun teratai
+  x.beginPath();
+  x.ellipse(370, 415, 195, 58, 0, 0.25, Math.PI * 1.92);
+  x.lineTo(370, 415);
+  x.closePath();
+  x.stroke();
+
+  // Badan & kaki katak
+  x.beginPath();
+  x.ellipse(365, 290, 95, 82, -0.15, 0, Math.PI * 2);
+  x.stroke();
+
+  // Kepala katak
+  x.beginPath();
+  x.ellipse(415, 205, 88, 62, 0.05, 0, Math.PI * 2);
+  x.stroke();
+
+  // Mulut senyum
+  x.beginPath();
+  x.arc(430, 212, 52, 0.15, Math.PI * 0.82);
+  x.stroke();
+
+  // Mata kiri & kanan
+  x.beginPath(); x.arc(385, 145, 26, 0, Math.PI * 2); x.stroke();
+  x.beginPath(); x.arc(435, 148, 25, 0, Math.PI * 2); x.stroke();
+  x.fillStyle = '#111111';
+  x.beginPath(); x.arc(390, 145, 7, 0, Math.PI * 2); x.fill();
+  x.beginPath(); x.arc(438, 148, 7, 0, Math.PI * 2); x.fill();
+
+  // Totol punggung
+  x.beginPath(); x.ellipse(320, 245, 16, 10, -0.5, 0, Math.PI * 2); x.stroke();
+  x.beginPath(); x.ellipse(295, 275, 15, 9, -0.5, 0, Math.PI * 2); x.stroke();
+
+  // Rumput semak kiri & kanan
+  [[130, 145], [595, 245]].forEach(([gx, gy]) => {
+    x.beginPath();
+    x.moveTo(gx - 55, gy);
+    x.quadraticCurveTo(gx - 65, gy - 45, gx - 35, gy - 25);
+    x.quadraticCurveTo(gx - 25, gy - 65, gx - 5, gy - 30);
+    x.quadraticCurveTo(gx + 15, gy - 65, gx + 25, gy - 28);
+    x.quadraticCurveTo(gx + 55, gy - 45, gx + 48, gy);
+    x.closePath();
+    x.stroke();
+  });
+
+  return c.toDataURL('image/png');
+}
+
 async function buildCuratedColoringList() {
-  if (curatedColoringList.length > 0) return;
-  const easyCategories = [
-    { slug: 'tokoh-animasi', name: 'Tokoh Animasi', limit: 12 },
-    { slug: 'mainan', name: 'Mainan', limit: 10 },
-    { slug: 'hewan-lucu', name: 'Hewan Lucu', limit: 8 },
-    { slug: 'transportasi', name: 'Transportasi', limit: 8 }
-  ];
+  curatedColoringList = [];
+  let urls = [];
+  if (typeof STATIC_COLORING_IMAGES !== 'undefined') {
+    urls = STATIC_COLORING_IMAGES;
+  } else {
+    try {
+      const res = await fetch('/api/coloring-images');
+      urls = await res.json();
+    } catch (e) {}
+  }
 
-  for (const cat of easyCategories) {
-    let urls = [];
-    if (typeof STATIC_IMAGES !== 'undefined' && STATIC_IMAGES[cat.slug]) {
-      urls = STATIC_IMAGES[cat.slug];
-    } else {
-      try {
-        const res = await fetch('/api/images/' + cat.slug);
-        urls = await res.json();
-      } catch (e) {}
-    }
-    urls.slice(0, cat.limit).forEach((u, idx) => {
-      curatedColoringList.push({ url: u, label: `${cat.name} #${idx + 1}` });
-    });
+  urls.forEach((u, idx) => {
+    const rawName = decodeURIComponent(u.split('/').pop().replace(/\.[^/.]+$/, ''));
+    const cleanName = /^(pexels|image|img|\d+)/i.test(rawName)
+      ? `Sketsa Mewarnai #${idx + 1}`
+      : rawName.replace(/[-_]+/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    curatedColoringList.push({ url: u, label: cleanName });
+  });
+
+  // Selalu sertakan sketsa katak bawaan jika belum ada gambar yang diupload
+  if (curatedColoringList.length === 0) {
+    curatedColoringList.push({ url: generateDefaultFrogSketch(), label: 'Katak & Teratai (Contoh)' });
   }
 }
 
-async function openColoringBonus() {
-  playWinFanfare();
-  initColorPaletteUI();
-  await buildCuratedColoringList();
-  document.getElementById('coloring-screen').style.display = 'flex';
-  if (curatedColoringList.length > 0) {
-    loadColoringPage(coloringIndex);
-  }
+function openAdminFromColoring() {
+  closeColoringBonus();
+  openAdminModal();
 }
 
-function closeColoringBonus() {
-  playTone(400, 'sine', 0.08);
-  document.getElementById('coloring-screen').style.display = 'none';
-}
-
-function prevColoringPage() {
-  if (curatedColoringList.length === 0) return;
-  coloringIndex = (coloringIndex - 1 + curatedColoringList.length) % curatedColoringList.length;
-  playTone(480, 'sine', 0.07);
-  loadColoringPage(coloringIndex, -1);
-}
-
-function nextColoringPage() {
-  if (curatedColoringList.length === 0) return;
-  coloringIndex = (coloringIndex + 1) % curatedColoringList.length;
-  playTone(560, 'sine', 0.07);
-  loadColoringPage(coloringIndex);
-}
-
-// Konversi otomatis gambar menjadi sketsa garis bersih ala buku mewarnai (Gaussian Blur + Sobel + Despeckle)
-function loadColoringPage(idx, stepDir = 1, attempts = 0) {
+// Render gambar sketsa mewarnai secara presisi (mempertahankan garis hitam asli yang tajam)
+function loadColoringPage(idx) {
   const item = curatedColoringList[idx];
   document.getElementById('coloringPageInfo').innerText =
     `🎨 ${item.label} (${idx + 1} / ${curatedColoringList.length})`;
@@ -1616,104 +1653,30 @@ function loadColoringPage(idx, stepDir = 1, attempts = 0) {
     cCtx.fillStyle = '#ffffff';
     cCtx.fillRect(0, 0, w, h);
 
-    const scale = Math.min((w - 30) / srcImg.width, (h - 30) / srcImg.height);
+    const scale = Math.min((w - 24) / srcImg.width, (h - 24) / srcImg.height);
     const dw = Math.floor(srcImg.width * scale);
     const dh = Math.floor(srcImg.height * scale);
     const dx = Math.floor((w - dw) / 2);
     const dy = Math.floor((h - dh) / 2);
 
     cCtx.drawImage(srcImg, dx, dy, dw, dh);
+
+    // Tajamkan garis hitam & bersihkan abu-abu kertas agar flood-fill super rapi
     const imgData = cCtx.getImageData(0, 0, w, h);
     const d = imgData.data;
-
-    // 1. Grayscale
-    const gray = new Float32Array(w * h);
-    for (let i = 0; i < w * h; i++) {
-      const p = i * 4;
-      gray[i] = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+    for (let i = 0; i < d.length; i += 4) {
+      const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      const val = lum < 175 ? 15 : 255;
+      d[i] = val;
+      d[i + 1] = val;
+      d[i + 2] = val;
+      d[i + 3] = 255;
     }
+    cCtx.putImageData(imgData, 0, 0);
 
-    // 2. Penghalusan 5x5 Gaussian Blur (2 pass) agar tekstur kecil & bayangan hilang
-    let blur = new Float32Array(gray);
-    const kernel = [1, 4, 6, 4, 1];
-    for (let pass = 0; pass < 2; pass++) {
-      const temp = new Float32Array(w * h);
-      for (let y = 0; y < h; y++) {
-        for (let x = 2; x < w - 2; x++) {
-          let sum = 0;
-          for (let k = -2; k <= 2; k++) sum += blur[y * w + (x + k)] * kernel[k + 2];
-          temp[y * w + x] = sum / 16;
-        }
-      }
-      for (let y = 2; y < h - 2; y++) {
-        for (let x = 0; x < w; x++) {
-          let sum = 0;
-          for (let k = -2; k <= 2; k++) sum += temp[(y + k) * w + x] * kernel[k + 2];
-          blur[y * w + x] = sum / 16;
-        }
-      }
-    }
-
-    // 3. Sobel Edge Detection dengan ambang bersih
-    const lineMask = new Uint8Array(w * h);
-    for (let y = dy + 2; y < dy + dh - 2; y++) {
-      for (let x = dx + 2; x < dx + dw - 2; x++) {
-        const i = y * w + x;
-        const gx =
-          -blur[i - w - 1] + blur[i - w + 1]
-          - 2 * blur[i - 1] + 2 * blur[i + 1]
-          - blur[i + w - 1] + blur[i + w + 1];
-        const gy =
-          -blur[i - w - 1] - 2 * blur[i - w] - blur[i - w + 1]
-          + blur[i + w - 1] + 2 * blur[i + w] + blur[i + w + 1];
-        const mag = Math.hypot(gx, gy);
-        if (mag > 95) lineMask[i] = 1;
-      }
-    }
-
-    // 4. Despeckle (hapus bintik hitam terisolasi) & hitung kepadatan garis
-    let blackPixels = 0;
-    const totalBoxPixels = dw * dh;
-    const out = cCtx.createImageData(w, h);
-    const od = out.data;
-
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const i = y * w + x;
-        const p = i * 4;
-        let isCleanLine = 0;
-
-        if (lineMask[i] === 1 && x > dx + 2 && x < dx + dw - 3 && y > dy + 2 && y < dy + dh - 3) {
-          const neighbors =
-            lineMask[i - 1] + lineMask[i + 1] +
-            lineMask[i - w] + lineMask[i + w] +
-            lineMask[i - w - 1] + lineMask[i - w + 1] +
-            lineMask[i + w - 1] + lineMask[i + w + 1];
-          if (neighbors >= 2) {
-            isCleanLine = 1;
-            blackPixels++;
-          }
-        }
-
-        const val = isCleanLine ? 25 : 255;
-        od[p] = val;
-        od[p + 1] = val;
-        od[p + 2] = val;
-        od[p + 3] = 255;
-      }
-    }
-
-    // Jika gambar terlalu padat/rumit (> 16% tinta hitam), otomatis lewati ke gambar berikutnya yang lebih bersih
-    if (blackPixels / totalBoxPixels > 0.16 && attempts < curatedColoringList.length) {
-      coloringIndex = (idx + stepDir + curatedColoringList.length) % curatedColoringList.length;
-      loadColoringPage(coloringIndex, stepDir, attempts + 1);
-      return;
-    }
-
-    cCtx.putImageData(out, 0, 0);
-    cCtx.strokeStyle = '#191919';
+    cCtx.strokeStyle = '#111111';
     cCtx.lineWidth = 3;
-    cCtx.strokeRect(dx + 2, dy + 2, dw - 4, dh - 4);
+    cCtx.strokeRect(dx + 1, dy + 1, dw - 2, dh - 2);
 
     baseOutlineImageData = cCtx.getImageData(0, 0, w, h);
   };
