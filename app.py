@@ -112,14 +112,15 @@ def admin():
     if request.method == 'POST':
         category = request.form.get('category')
         files = request.files.getlist('files')
-        if category in CATEGORIES and files:
+        ALL_ADMIN_CATS = {'mewarnai': {'name': '🎨 Khusus Mewarnai (Bonus)'}, **CATEGORIES}
+        if category in ALL_ADMIN_CATS and files:
             saved_count = 0
             for file in files:
                 if file and allowed_file(file.filename):
                     filename = secure_filename(file.filename)
                     file.save(os.path.join(UPLOAD_FOLDER, category, filename))
                     saved_count += 1
-            message = f'Berhasil mengunggah {saved_count} gambar ke kategori {CATEGORIES[category]["name"]}.'
+            message = f'Berhasil mengunggah {saved_count} gambar ke kategori {ALL_ADMIN_CATS[category]["name"]}.'
 
     inventory = {}
     for slug, info in CATEGORIES.items():
@@ -128,11 +129,16 @@ def admin():
             'name': info['name'],
             'files': [f for f in sorted(os.listdir(cat_path)) if allowed_file(f)]
         }
-    os.makedirs(c_dir, exist_ok=True)
     c_dir = os.path.join(UPLOAD_FOLDER, 'mewarnai')
     os.makedirs(c_dir, exist_ok=True)
-    c_files = [f for f in sorted(os.listdir(c_dir)) if allowed_file(f)]
-    {k: v['name'] for k, v in CATEGORIES.items( = [{'slug': 'mewarnai', 'name': '🎨 Khusus Mewarnai (Bonus)', 'emoji': '🖍️', 'color': '#f368e0', 'images': c_files, 'files': c_files, 'count': len(c_files)}] + list({k: v['name'] for k, v in CATEGORIES.items()
+    full_inventory = {
+        'mewarnai': {
+            'name': '🎨 Khusus Mewarnai (Bonus)',
+            'files': [f for f in sorted(os.listdir(c_dir)) if allowed_file(f)]
+        },
+        **inventory
+    }
+    return render_template('admin.html', inventory=full_inventory, categories={'mewarnai': '🎨 Khusus Mewarnai (Bonus)', **{k: v['name'] for k, v in CATEGORIES.items()}})
     return render_template('admin.html', categories={k: v['name'] for k, v in CATEGORIES.items()}, inventory=inventory, message=message)
 
 @app.route('/admin/delete', methods=['POST'])
