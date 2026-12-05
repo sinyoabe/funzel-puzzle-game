@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Admin - Kelola Gambar Puzzle</title>
+<style>
+  body { font-family: Tahoma, Arial, sans-serif; background: #eef2f5; margin: 0; padding: 15px; color: #222; }
+  .container { max-width: 820px; margin: 0 auto; background: #fff; padding: 20px; border: 1px solid #ccc; border-radius: 6px; }
+  h1 { margin-top: 0; font-size: 22px; display: flex; justify-content: space-between; align-items: center; }
+  .back-link { font-size: 13px; background: #0066cc; color: #fff; padding: 6px 12px; text-decoration: none; border-radius: 4px; }
+  .upload-box { background: #f7f9fa; padding: 15px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 20px; }
+  .msg { background: #d4edda; color: #155724; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+  .cat-section { border-top: 1px solid #ddd; padding: 12px 0; }
+  .cat-header { font-weight: bold; margin-bottom: 8px; }
+  .folder-hint { font-family: monospace; font-size: 12px; color: #666; background: #eee; padding: 2px 6px; border-radius: 3px; }
+  .thumb-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+  .thumb-card { border: 1px solid #ccc; padding: 5px; width: 110px; text-align: center; background: #fafafa; }
+  .thumb-card img { width: 100px; height: 100px; object-fit: cover; display: block; margin: 0 auto 5px; }
+  .del-btn { background: #dc3545; color: #fff; border: none; padding: 3px 8px; font-size: 11px; cursor: pointer; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>
+    <span>⚙️ Admin Gambar Puzzle</span>
+    <a href="/" class="back-link">🎮 Kembali ke Game</a>
+  </h1>
+
+  {% if message %}
+  <div class="msg">{{ message }}</div>
+  {% endif %}
+
+  <div class="upload-box">
+    <form method="POST" enctype="multipart/form-data">
+      <strong>Upload Gambar Baru (Bisa pilih banyak sekaligus):</strong><br><br>
+      <select name="category" required style="padding:6px;">
+        {% for slug, name in categories.items() %}
+        <option value="{{ slug }}">{{ name }}</option>
+        {% endfor %}
+      </select>
+      <input type="file" name="files" multiple accept="image/*" required>
+      <button type="submit" style="padding:6px 14px; background:#28a745; color:#fff; border:none; border-radius:4px; cursor:pointer;">Upload</button>
+    </form>
+  </div>
+
+  {% for slug, data in inventory.items() %}
+  <div class="cat-section">
+    <div class="cat-header">
+      {{ data.name }} <span class="folder-hint">static/images/{{ slug }}/</span> ({{ data.files|length }} gambar)
+    </div>
+    <div class="thumb-grid">
+      {% for f in data.files %}
+      <div class="thumb-card">
+        <img src="{{ url_for('static', filename='images/' + slug + '/' + f) }}" alt="{{ f }}">
+        <div style="font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ f }}</div>
+        <form method="POST" action="/admin/delete" style="margin-top:4px;">
+          <input type="hidden" name="category" value="{{ slug }}">
+          <input type="hidden" name="filename" value="{{ f }}">
+          <button type="submit" class="del-btn">Hapus</button>
+        </form>
+      </div>
+      {% else %}
+      <span style="font-size:13px; color:#777;">Belum ada gambar di folder ini.</span>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+</body>
+</html>
